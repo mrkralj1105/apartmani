@@ -237,7 +237,7 @@ function shifts(){
   h+=`<div class="card" data-a="eb" data-id="${b.id}" style="border-left:5px solid ${e.i?'#16a34a':'#dc2626'}"><div class="row"><div><b>${e.i?'🟢 Dolazak':'🔴 Odlazak'} · ${e.t}</b>${same?' <span class="tag" style="background:#d97706">↔ smjena istog dana</span>':''}<div>${esc(uname(b.unit))}</div></div>${waA(b.phone)}</div><div><b>${esc(b.guest||'(bez imena)')}</b>${b.country?' · '+esc(b.country):''}</div><div class="mu">${[ps,e.i?nights(b.from,b.to)+' noći':'',b.nonref?'Nepovratna':''].filter(Boolean).join(' · ')}</div>${b.note?`<div style="margin-top:6px">${noteTags(b.note)}</div><div class="note">📝 ${esc(b.note)}</div>`:''}</div>`});
  return h}
 function res(){
- return '<button class="btn" data-a="nb" style="width:100%;margin-bottom:10px">+ Nova rezervacija</button><details class="card"><summary><b>Uvoz Booking.com potvrde</b></summary><input type="file" id="pf" accept=".pdf,application/pdf" style="margin-top:10px"><label>…ili zalijepite tekst potvrde</label><textarea id="pt" rows="3"></textarea><button class="btn g" data-a="pdf">Pročitaj potvrdu</button><p id="pr" class="mu"></p></details>'+filterBar()+'<div id="rl">'+resList()+'</div>'}
+ return '<button class="btn" data-a="nb" style="width:100%;margin-bottom:10px">+ Nova rezervacija</button><details class="card" id="pdet"'+(pdfS.open?' open':'')+'><summary><b>Uvoz Booking.com potvrde</b></summary><input type="file" id="pf" accept=".pdf,application/pdf" style="margin-top:10px">'+(pdfS.file?'<p class="mu" style="margin:0 0 8px">Odabrano: '+esc(pdfS.file.name)+'</p>':'')+'<label>…ili zalijepite tekst potvrde</label><textarea id="pt" rows="3">'+esc(pdfS.txt)+'</textarea><button class="btn g" data-a="pdf">Pročitaj potvrdu</button><p id="pr" class="mu">'+esc(pdfS.msg)+'</p></details>'+filterBar()+'<div id="rl">'+resList()+'</div>'}
 const today=()=>new Date().toISOString().slice(0,10);
 const mb=()=>{const [y,m]=month.split('-').map(Number);return `<div class="bar"><button data-a="mo" data-n="-1">‹</button><b>${MN[m-1]} ${y}.</b><button data-a="mo" data-n="1">›</button></div>`};
 async function putE(id,o){const i=ex.findIndex(x=>x.id==id),r={...o,id};i<0?ex.push(r):ex[i]=r;try{if(db)await db.doc('exp/'+id).set(o);else save()}catch(e){msg='Spremanje nije uspjelo: '+(e.message||e)}render()}
@@ -428,9 +428,15 @@ function parseBooking(t){const M={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:
  const rm=t.match(/\d{1,2}(?:\s+[A-Za-z]{3,9})?\s*-\s*\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}\s+([^\n]*?)\s*\d+\s*x\s*€/i),parts=(rm?rm[1]:g(/\n([^\n]*(?:Non[\s-]?refundable|discount|Genius|Early)[^\n]*)\n/i)).split(',').map(x=>x.trim()).filter(Boolean);
  const mu=matchUnit(room,t),hint=mu.length==1?'':mu.length?`Više apartmana odgovara nazivu „${room}“. Odaberite pravi.`:`Apartman nije prepoznat${room?' (u potvrdi: „'+room+'“)':''}. Odaberite ga; aplikacija će zapamtiti naziv za sljedeći put.`;
  return {unit:mu.length==1?mu[0].id:'',hint,room,from,to,guest,country:/:\s*$/.test(co)?'':co,adl,chd:cn,pax:adl+cn,cage:ages,prov:amt(g(/\bCommission:?\s*€?\s*([\d.,]+)/)),cbase:amt(g(/Commissionable amount:?\s*€?\s*([\d.,]+)/)),ch:'booking',amount:amt(pr),rate:parts.filter(x=>!/%/.test(x)).join(', '),disc:parts.filter(x=>/%/.test(x)).join(', '),nonref:/non[\s-]?refundable/i.test(t),vat:+g(/(\d+(?:[.,]\d+)?)\s*%\s*VAT/i).replace(',','.')||0,ctax:amt(g(/€\s*([\d.,]+)\s*City tax/i)),payout:amt(g(/Charge for reservation\s*€?\s*([\d.,]+)/i)),cfee:amt(g(/€\s*([\d.,]+)\s*Cleaning fee/i)),phone:g(/(?:Phone|Telephone|Mobile)[^:\n]*:\s*(\+?[\d][\d\s()-]{5,})/).trim(),uid:num?'booking-'+num:''}}
-async function doPdf(){const f=$('#pf').files[0],pr=$('#pr');let t=$('#pt').value;
- try{if(f)t=await pdfText(f)}catch(e){console.error(e);pr.textContent='['+(e&&e.message||e)+'] PDF se ovdje ne može pročitati. Otvorite ga, kopirajte tekst i zalijepite ga u polje.';return}
- const r=parseBooking(t.replace(/-\n/g,'-'));if(!r){pr.textContent='U ovom tekstu nisam pronašao datume rezervacije.';return}
+// Stanje uvoza čuva se izvan prikaza: na mobitelu odabir datoteke sakrije stranicu, a povratak osvježi podatke i ponovno iscrta ekran.
+const pdfS={open:false,file:null,txt:'',msg:''};
+document.addEventListener('toggle',e=>{if(e.target.id=='pdet')pdfS.open=e.target.open},true);
+document.addEventListener('input',e=>{if(e.target.id=='pt')pdfS.txt=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id=='pf'&&e.target.files[0]){pdfS.file=e.target.files[0];pdfS.open=true;doPdf()}});
+async function doPdf(){const f=pdfS.file||($('#pf')&&$('#pf').files[0]),t0=pdfS.txt||($('#pt')&&$('#pt').value)||'',pm=m=>{pdfS.msg=m;const p=$('#pr');if(p)p.textContent=m};let t=t0;pm(f?'Čitam potvrdu…':'');
+ try{if(f)t=await pdfText(f)}catch(e){console.error(e);pm('['+(e&&e.message||e)+'] PDF se ovdje ne može pročitati. Otvorite ga, kopirajte tekst i zalijepite ga u polje.');return}
+ const r=parseBooking(t.replace(/-\n/g,'-'));if(!r){pm('U ovom tekstu nisam pronašao datume rezervacije.');return}
+ pm('');pdfS.file=null;pdfS.txt='';const pf=$('#pf');if(pf)pf.value='';
  const ex=r.uid&&bk.find(x=>x.uid==r.uid);if(ex){msg='Ova rezervacija već postoji.';openBook(ex.id);return}
  openBook(null,null,null,r)}
 function openBook(id,u,d,pre){
