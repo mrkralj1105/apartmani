@@ -123,7 +123,7 @@ ${i?`<button type="button" class="btn g" data-rm="${i}">${t('rm')}</button>`:''}
 function render(){
  const lang=(p)=>`<div class="lang${p?' p':''}">${['en','hr','de'].map(l=>`<button data-l="${l}" class="${l==L?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
  if(!U){$('#app').innerHTML='<div class="wrap" style="padding-top:14px">'+lang(1)+`<div class="card" style="margin-top:12px">${err?`<p class="er">${esc(err)}</p>`:'<p class="mu">…</p>'}</div></div>`;return}
- const g=U.g||{};
+ const g={...(U.g||{})},tr=(g.tr||{})[L]||{};Object.keys(tr).forEach(k=>{if(tr[k])g[k]=tr[k]});
  let ev=String(g.ev||'').trim();if(ev&&!/^https?:\/\//i.test(ev))ev='https://'+ev.replace(/^\/+/,'');g.ev=/^https?:\/\/[^\s]+\.[^\s]+/i.test(ev)?ev:'';
  const B=book(g),hero=`<div class="hero">${lang()}<div class="k">${t('hi')}</div><h1>${esc(U.name)}</h1>${U.obj&&U.obj!=U.name?`<div class="o">${esc(U.obj)}</div>`:''}</div>`;
  const regCard=`<div class="card reg"><a class="btn big" href="${g.ev?esc(g.ev):'#f'}" ${g.ev?'target="_blank" rel="noopener"':''}>📝 ${g.ev?t('evb'):t('regGo')}</a><p class="mu" style="margin:10px 0 0">${t('evn')}</p></div>`;
