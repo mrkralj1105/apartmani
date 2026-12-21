@@ -36,7 +36,7 @@ label{font-size:13px;color:var(--mu)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 dialog{width:min(94vw,460px);border:0;border-radius:14px;padding:16px;background:var(--cd);color:var(--tx)}
 dialog::backdrop{background:#0008}
-.ro [data-a="nb"],.ro details.card:has(#pf){display:none!important}
+.ro [data-a="gdone"],.ro [data-a="gdel"],.ro [data-a="nb"],.ro details.card:has(#pf){display:none!important}
 .seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--cd);border-radius:10px;font-weight:600;color:var(--mu)}.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chip{padding:7px 12px;border:1px solid var(--bd);border-radius:20px;background:var(--cd);font-size:13px}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.mh{text-align:center;font-size:11px;color:var(--mu);padding:2px 0}.mc{min-height:48px;border:1px solid var(--bd);border-radius:6px;position:relative;cursor:pointer;background-color:var(--bg)}.mc.e{border:0;cursor:default;background:none}.mc span{position:absolute;top:2px;left:3px;font-size:12px;font-weight:600;background:var(--cd);border-radius:4px;padding:0 3px}.mc.td{outline:2px solid var(--ac)}
@@ -46,7 +46,7 @@ dialog::backdrop{background:#0008}
 .t.l td,.t.l th{text-align:left}.ok{color:#16a34a;font-size:13px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}.t td,.t th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:right}.t th:first-child,.t td:first-child{text-align:left}
 </style></head><body>
-<script src="config.js"></script><script src="supabase.js"></script>
+<script src="config.js"></script><script src="supabase.js"></script><script src="drzave.js"></script>
 <nav id="nav"></nav><main id="app"></main><dialog id="dlg"></dialog>
 <script>/**
  * @licstart The following is the entire license notice for the
@@ -96,7 +96,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}.t td,.t th{padding:6
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CH={booking:['Booking.com','#2563eb'],airbnb:['Airbnb','#e11d48'],direct:['Direktno','#16a34a'],block:['Blokirano','#6b7280']};
 const MN=['Siječanj','Veljača','Ožujak','Travanj','Svibanj','Lipanj','Srpanj','Kolovoz','Rujan','Listopad','Studeni','Prosinac'];
-const TABS=[['home','Početna'],['shifts','Smjene'],['cal','Kalendar'],['res','Rezervacije'],['units','Apartmani'],['cost','Troškovi'],['rep','Obračun vlasnika'],['stat','Statistika'],['clean','Čišćenje'],['ical','iCal']];
+const TABS=[['home','Početna'],['shifts','Smjene'],['cal','Kalendar'],['res','Rezervacije'],['units','Apartmani'],['cost','Troškovi'],['rep','Obračun vlasnika'],['stat','Statistika'],['clean','Čišćenje'],['gst','Prijave gostiju'],['ical','iCal']];
 let calMode='tl',selU=[],fl={u:'',c:'',q:'',a:'',b:'',s:''},tpl={},ex=[],sy='',su='',sc='',cmn=1,units=[],bk=[],db=null,tab='home',month=new Date().toISOString().slice(0,7),msg='',loading=true,dl=null;
 const uid=()=>Math.random().toString(36).slice(2,10);
 const addD=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
@@ -147,8 +147,9 @@ function subscribeAll(){let n=0;const ok=()=>{if(++n>=2)loading=false;render()},
  db.collection('bookings').onSnapshot(s=>{rB=s.docs.map(d=>({...d.data(),id:d.id}));pv();ok()},er);
  db.collection('tpl').onSnapshot(s=>{tpl={};s.docs.forEach(d=>{if(!PV||d.id=='cfg'||d.id=='seasons')tpl[d.id]=d.data().text});render()},er);
  db.collection('exp').onSnapshot(s=>{rE=s.docs.map(d=>({...d.data(),id:d.id}));pv();render()},er);
+ db.collection('checkins').onSnapshot(s=>{gck=s.docs.map(d=>({...d.data(),id:d.id}));gErr='';if(tab=='gst'||tab=='home')render()},e=>{gErr=(e&&e.message)||String(e);if(tab=='gst')render()});
  setTimeout(()=>{if(loading){loading=false;render()}},10000)}
-function startOwner(){document.body.classList.add('ro');TABS.splice(0,TABS.length,...TABS.filter(t=>['cal','shifts','res','rep','stat'].includes(t[0])));tab='cal';
+function startOwner(){document.body.classList.add('ro');TABS.splice(0,TABS.length,...TABS.filter(t=>['cal','shifts','res','gst','rep','stat'].includes(t[0])));tab='cal';
  window.__D={title:(PV?'PREGLED KAO VLASNIK (vidite točno ono što vidi vlasnik) · ':'')+'Pregled za vlasnika: '+myOwner+' · samo za čitanje, podaci se osvježavaju uživo'};subscribeAll()}
 function authView(mode,note){loading=false;$('#nav').innerHTML='';
  const rec=mode=='recover';
@@ -169,7 +170,7 @@ function render(){
  const m=(window.__D&&window.__D.title?`<div class="warn" style="background:rgba(14,165,233,.18);color:inherit">${esc(window.__D.title)}</div>`:'')+(msg?`<div class="warn">${esc(msg)}</div>`:'');
  if(loading){$('#app').innerHTML='<p class="mu">Učitavanje…</p>';return}
  if(window.__D&&!units.length){$('#app').innerHTML=m+emptyOwner();return}
- let H=m+({home,shifts,cal,res,units:unitsV,cost,rep,stat,clean,ical}[tab])();if(window.__D)H=roText(H);$('#app').innerHTML=H;
+ let H=m+({home,shifts,cal,res,units:unitsV,cost,rep,stat,clean,gst:gstV,ical}[tab])();if(window.__D)H=roText(H);$('#app').innerHTML=H;
 }
 function addM(mon,n){const d=new Date(mon+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7)}
 function tlTable(mon,ttl){
@@ -306,14 +307,14 @@ function clean(){
   const nx=bk.find(x=>!x.canc&&x.unit==b.unit&&x.from==b.to&&x.ch!='block');
   h+=`<div class="card row" style="opacity:${b.clean?.55:1}"><div><b>${esc(uname(b.unit))}</b><div class="mu">Odlazi: ${esc(b.guest||'(bez imena)')}</div>${nx?`<span class="tag" style="background:#d97706">Isti dan dolazi: ${esc(nx.guest||'novi gost')}</span>`:''}</div><button class="btn ${b.clean?'g':''}" data-a="cl" data-id="${b.id}">${b.clean?'✓ Očišćeno':'Označi očišćeno'}</button></div>`});
  return h}
-const TPL0=[['arr','Upute za dolazak',`Poštovani {gost},\n\nhvala na rezervaciji!\nApartman: {apartman}\nDolazak: {dolazak}\nOdlazak: {odlazak} ({noci} noći)\n\n{info}\n\nMolimo javite nam okvirno vrijeme dolaska.\n\nSrdačan pozdrav`],
+const TPL0=[['arr','Upute za dolazak',`Poštovani {gost},\n\nhvala na rezervaciji!\nApartman: {apartman}\nDolazak: {dolazak}\nOdlazak: {odlazak} ({noci} noći)\n\n{info}\n\nSve informacije o apartmanu i obavezna online prijava gostiju (eVisitor):\n{poveznica}\n\nMolimo javite nam okvirno vrijeme dolaska.\n\nSrdačan pozdrav`],
 ['rules','Kućni red',`Poštovani {gost},\n\nkratki kućni red za {apartman}:\n- Tišina od 22:00 do 08:00\n- Pušenje u apartmanu nije dozvoljeno\n- Odlazak do 10:00\n- Molimo odvojite otpad\n\nHvala na razumijevanju!`],
 ['arr_en','Arrival instructions (EN)',`Dear {gost},\n\nthank you for your booking!\nApartment: {apartman}\nCheck-in: {dolazak}\nCheck-out: {odlazak} ({noci} nights)\n\n{info}\n\nPlease let us know your approximate arrival time.\n\nKind regards`],
 ['thx','Zahvala nakon boravka',`Poštovani {gost},\n\nhvala što ste boravili u {apartman}. Nadamo se da ste uživali i rado ćemo vas ponovno ugostiti!\n\nSrdačan pozdrav`]];
 const SEAS0='Van sezone; 01.01.-14.03.\nPredsezona; 15.03.-14.06.\nSezona; 15.06.-14.09.\nPostsezona; 15.09.-14.12.\nVan sezone; 15.12.-31.12.';
 const tplText=k=>tpl[k]!=null?tpl[k]:(TPL0.find(x=>x[0]==k)||[0,0,SEAS0])[2];
-function fill(t,b){const u=units.find(x=>x.id==b.unit)||{},V={gost:(b.guest||'').replace(/\s*\(.*$/,''),apartman:u.name||'',dolazak:fmt(b.from),odlazak:fmt(b.to),noci:nights(b.from,b.to),info:u.info||''};return t.replace(/\{(\w+)\}/g,(m,k)=>k in V?V[k]:m)}
-function tplCard(){return `<div class="card"><h2>Predlošci poruka</h2><p class="mu">Oznake poput {gost} zamjenjuju se podacima rezervacije. Adresu, WiFi i upute za ključ upišite u uređivanju apartmana ({info}).</p>`+TPL0.concat([['seasons','Sezone za statistiku (datumi)']]).map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span>${x[1]}</span><button class="btn g" data-a="et" data-k="${x[0]}">Uredi</button></div>`).join('')+'</div>'}
+function fill(t,b){const u=units.find(x=>x.id==b.unit)||{},V={gost:(b.guest||'').replace(/\s*\(.*$/,''),apartman:u.name||'',dolazak:fmt(b.from),odlazak:fmt(b.to),noci:nights(b.from,b.to),info:u.info||'',poveznica:u.gk?gLink(u):''};return t.replace(/\{(\w+)\}/g,(m,k)=>k in V?V[k]:m)}
+function tplCard(){return `<div class="card"><h2>Predlošci poruka</h2><p class="mu">Oznake poput {gost} zamjenjuju se podacima rezervacije. Adresu, WiFi i upute za ključ upišite u uređivanju apartmana ({info}). {poveznica} je poveznica na stranicu za goste s online prijavom.</p>`+TPL0.concat([['seasons','Sezone za statistiku (datumi)']]).map(x=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><span>${x[1]}</span><button class="btn g" data-a="et" data-k="${x[0]}">Uredi</button></div>`).join('')+'</div>'}
 async function putT(k,text){tpl[k]=text;try{if(db)await db.doc('tpl/'+k).set({text})}catch(e){msg='Spremanje nije uspjelo'}render()}
 function openTpl(k){const D=$('#dlg');D.innerHTML=`<form id="f"><h2>${esc((TPL0.find(x=>x[0]==k)||[0,'Sezone za statistiku'])[1])}</h2><label>Tekst poruke</label><textarea name="t" rows="12">${esc(tplText(k))}</textarea><p class="mu">${k=='seasons'?'Jedna sezona po retku: Naziv; DD.MM.-DD.MM.':'Oznake: {gost} {apartman} {dolazak} {odlazak} {noci} {info}'}</p><div class="g2"><button class="btn">Spremi</button><button type="button" class="btn g" data-a="x">Odustani</button></div></form>`;D.showModal();$('#f').onsubmit=async e=>{e.preventDefault();await putT(k,new FormData(e.target).get('t'));D.close()}}
 function priceCalc(u,a,z){const un=units.find(x=>x.id==u);if(!un||!a||!z||z<=a)return null;
@@ -323,10 +324,43 @@ function priceCalc(u,a,z){const un=units.find(x=>x.id==u);if(!un||!a||!z||z<=a)r
 function priceInit(){const f=$('#f'),h=$('#ph'),A=f.elements.amount;let auto=!A.value;A.addEventListener('input',()=>{auto=false});
  const run=()=>{const r=priceCalc(f.elements.unit.value,f.elements.from.value,f.elements.to.value);h.textContent=r?`Po cjeniku: ${r.n} noći = ${eur(r.s)}`:'';if(r&&auto)A.value=r.s};
  ['unit','from','to'].forEach(n=>f.elements[n].addEventListener('change',run));run()}
+// ===== Stranica za goste i online prijava (eVisitor) =====
+const GF=[['addr','Adresa',0,'npr. Ulica 1, 20000 Dubrovnik'],['map','Google Maps poveznica (neobavezno)',0,'https://maps.app.goo.gl/...'],['cin','Check-in od (sat)',0,'14:00'],['cout','Check-out do (sat)',0,'10:00'],['wifi','WiFi mreža',0,''],['wpass','WiFi lozinka',0,''],['entry','Ulazak i ključevi',3,''],['park','Parking',2,''],['rules','Kućni red',3,''],['phone','Kontakt telefon',0,'+385 ...'],['more','Ostalo (plaže, restorani, savjeti)',3,'']];
+let gck=[],gErr='',gOpen={},gsf='new',gsu='';
+const newKey=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
+const gLink=u=>location.origin+location.pathname.replace(/[^/]*$/,'')+'gost.html?k='+u.gk;
+const strip0=o=>{const c={...o};delete c.id;return c};
+const cname=c=>{const d=(window.DRZAVE||[]).find(x=>x[0]==c);return d?d[2]+' ('+c+')':(c||'')};
+const DOCT={pass:'Putovnica',idc:'Osobna iskaznica',oth:'Ostalo'};
+async function copyTxt(v){try{await navigator.clipboard.writeText(v);return true}catch(x){try{const i=document.createElement('textarea');i.value=v;document.body.appendChild(i);i.select();const ok=document.execCommand('copy');i.remove();return ok}catch(y){return false}}}
+async function putC(id,o){const i=gck.findIndex(x=>x.id==id);if(i>=0)gck[i]={...o,id};render();try{await db.doc('checkins/'+id).set(o)}catch(e){msg='Spremanje nije uspjelo: '+(e.message||e);render()}}
+async function openGLink(id){let u=units.find(x=>x.id==id);if(!u)return;
+ if(!u.gk){await put('units',u.id,{...strip0(u),gk:newKey()});u=units.find(x=>x.id==id)}
+ const L=gLink(u),D=$('#dlg'),wa='Dear guest, here is all the information about your apartment and the mandatory online registration (eVisitor): '+L;
+ D.innerHTML=`<h2>Stranica za goste: ${esc(ufull(u))}</h2><p class="mu">Ovu poveznicu pošaljite gostima koji dolaze u ovaj apartman. Na njoj vide informacije o apartmanu i ispunjavaju obaveznu prijavu za eVisitor. Prijave stižu u karticu <b>Prijave gostiju</b>.</p><input readonly value="${esc(L)}" onclick="this.select()">
+ <div class="g2"><button class="btn" data-a="gcopy" data-v="${esc(L)}">Kopiraj poveznicu</button><a class="btn g" style="text-align:center;text-decoration:none" href="${esc(L)}" target="_blank" rel="noopener">Otvori</a></div>
+ <a class="btn g" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Pošalji preko WhatsAppa</a>
+ <p class="mu">Što piše na stranici mijenjate u uređivanju apartmana, dio <b>Stranica za goste</b>. U predlošcima poruka poveznicu umeće oznaka {poveznica}.</p><button class="btn g" data-a="x" style="width:100%">Zatvori</button>`;D.showModal()}
+function gstV(){
+ if(gErr)return `<div class="card"><h2>Prijave gostiju</h2><p class="er">Tablica za prijave još nije postavljena u bazi.</p><p class="mu">Upravitelj treba jednom pokrenuti datoteku <b>gosti.sql</b> u Supabase SQL Editoru. (${esc(gErr)})</p></div>`;
+ const td=today(),soon=addD(td,7);
+ const miss=bk.filter(b=>!b.canc&&b.ch!='block'&&b.from>=addD(td,-1)&&b.from<=soon&&!gck.some(c=>c.unit==b.unit&&c.from<b.to&&b.from<c.to)).sort((a,b)=>a.from.localeCompare(b.from));
+ let h=`<div class="card"><h2>Prijave gostiju (eVisitor)</h2><p class="mu">Gosti ispunjavaju prijavu na stranici svog apartmana (Apartmani, 🔗 Stranica za goste). Podatke odavde upišite u eVisitor, zatim označite <b>Prijavljeno</b>. Nakon prijave prijavu obrišite (podaci o dokumentima ne trebaju se čuvati).</p></div>`;
+ if(miss.length)h+=`<div class="warn"><b>Dolasci u idućih 7 dana bez online prijave: ${miss.length}</b><br>`+miss.map(b=>`${fmt(b.from)} · ${esc(uname(b.unit))} · ${esc(b.guest||'')}`).join('<br>')+'</div>';
+ const nN=gck.filter(c=>c.status!='done').length;
+ h+=`<div class="seg"><button data-a="gsf" data-v="new" class="${gsf=='new'?'on':''}">Nove (${nN})</button><button data-a="gsf" data-v="done" class="${gsf=='done'?'on':''}">Prijavljene</button><button data-a="gsf" data-v="" class="${gsf==''?'on':''}">Sve</button></div>`;
+ const L=gck.filter(c=>(!gsf||(gsf=='done')==(c.status=='done'))).sort((a,b)=>(a.from||'').localeCompare(b.from||'')||(a.created||'').localeCompare(b.created||''));
+ if(!L.length)return h+'<div class="card mu">Nema prijava.</div>';
+ return h+L.map(c=>{const g=c.guests||[],b=bk.find(x=>!x.canc&&x.unit==c.unit&&x.from<c.to&&c.from<x.to),op=gOpen[c.id];
+  return `<div class="card"><div class="row" data-a="gopen" data-id="${c.id}" style="cursor:pointer"><div><b>${esc(uname(c.unit))}</b><div>${c.from?fmt(c.from):''} – ${c.to?fmt(c.to):''} · ${g.length} ${g.length==1?'gost':'gosta'}</div><div class="mu">${esc(g.map(x=>(x.fn||'')+' '+(x.ln||'')).join(', '))}${b?' · rezervacija: '+esc(b.guest||''):''}</div></div><span class="tag" style="background:${c.status=='done'?'#16a34a':'#f59e0b'}">${c.status=='done'?'Prijavljeno':'Nova'}</span></div>`
+  +(op?`<table class="t l" style="margin-top:8px">`+[['Poslano',c.created?fmt(c.created.slice(0,10))+' '+c.created.slice(11,16):''],['Vrijeme dolaska',c.tin],['E-mail',c.email],['Telefon',c.tel]].filter(r=>r[1]).map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')+'</table>'
+   +g.map((x,i)=>{const R=[['Ime',x.fn],['Prezime',x.ln],['Spol',x.sex=='M'?'Muški':x.sex=='F'?'Ženski':''],['Datum rođenja',x.dob?fmt(x.dob):''],['Državljanstvo',cname(x.cit)],['Država rođenja',cname(x.cob)],['Mjesto rođenja',x.pob],['Država prebivališta',cname(x.cor)],['Grad prebivališta',x.por],['Adresa',x.adr],['Vrsta dokumenta',DOCT[x.dt]||x.dt],['Broj dokumenta',x.dn]].filter(r=>r[1]);
+    return `<h2 style="margin:14px 0 4px">Gost ${i+1}</h2><table class="t l">`+R.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')+`</table><button class="btn g" data-a="gcopy" data-v="${esc(R.map(r=>r[0]+': '+r[1]).join('\n'))}" style="margin-top:6px;padding:6px 10px;font-size:13px">Kopiraj podatke gosta</button>`}).join('')
+   +`<div class="g2" style="margin-top:12px"><button class="btn" data-a="gdone" data-id="${c.id}">${c.status=='done'?'Vrati na Nova':'✓ Prijavljeno u eVisitor'}</button><button class="btn r" data-a="gdel" data-id="${c.id}">Obriši</button></div>`:'')+'</div>'}).join('')}
 function unitsV(){
  const g={};units.forEach(u=>{(g[u.obj||'']=g[u.obj||'']||[]).push(u)});
  const keys=Object.keys(g).sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b));
- return `<button class="btn" data-a="nu" style="width:100%;margin-bottom:10px">+ Novi apartman</button>`+(units.length?keys.map(k=>`<div class="card"><h2>${esc(k||'Bez objekta')}${k&&g[k][0].owner?` <span class="mu">· vlasnik: ${esc(g[k][0].owner)}</span>`:''}</h2>`+g[k].map(u=>`<div class="row" data-a="eu" data-id="${u.id}" style="padding:8px 0;border-top:1px solid var(--bd)"><div><b>${esc(u.name)}</b>${k?'':`<div class="mu">Vlasnik: ${esc(u.owner||'—')}</div>`}</div><span class="mu">provizija ${+u.comm||0}%</span></div>`).join('')+'</div>').join(''):'<div class="card mu">Još nema apartmana.</div>')+accessCard()+tplCard()}
+ return `<button class="btn" data-a="nu" style="width:100%;margin-bottom:10px">+ Novi apartman</button>`+(units.length?keys.map(k=>`<div class="card"><h2>${esc(k||'Bez objekta')}${k&&g[k][0].owner?` <span class="mu">· vlasnik: ${esc(g[k][0].owner)}</span>`:''}</h2>`+g[k].map(u=>`<div class="row" data-a="eu" data-id="${u.id}" style="padding:8px 0;border-top:1px solid var(--bd)"><div><b>${esc(u.name)}</b>${k?'':`<div class="mu">Vlasnik: ${esc(u.owner||'—')}</div>`}</div><div style="text-align:right"><span class="mu">provizija ${+u.comm||0}%</span><br><button class="btn g" data-a="glink" data-id="${u.id}" style="padding:6px 10px;margin-top:4px;font-size:13px">🔗 Stranica za goste</button></div></div>`).join('')+'</div>').join(''):'<div class="card mu">Još nema apartmana.</div>')+accessCard()+tplCard()}
 let cfo=false;
 const r2=x=>Math.round((+x||0)*100)/100;
 function cfg(){let c={};try{c=JSON.parse(tpl.cfg||'{}')}catch(e){}return {cc:{booking:15,airbnb:0,direct:0,...(c.cc||{})},pf:{booking:1.3,airbnb:0,direct:0,...(c.pf||{})},bs:c.bs||'gross',rb:c.rb||'to',exp:!!c.exp}}
@@ -420,18 +454,24 @@ function openBook(id,u,d,pre){
   D.close()}}
 function openUnit(id){
  const o=units.find(x=>x.id==id)||{name:'',obj:'',owner:'',comm:'',price:'',ctax:'',seasons:'',info:''},D=$('#dlg');
- D.innerHTML=`<form id="f"><h2>${id?'Uredi':'Novi'} apartman</h2><label>Naziv</label><input name="name" value="${esc(o.name)}" required><label>Nazivi u potvrdama Bookinga/Airbnba (odvojeno zarezom)</label><input name="alias" value="${esc(o.alias||'')}" placeholder="npr. Three-Bedroom Apartment"><label>Objekt (grupa apartmana, npr. Villa King)</label><input name="obj" list="ol" value="${esc(o.obj)}"><datalist id="ol">${objs().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label>Vlasnik</label><input name="owner" value="${esc(o.owner)}"><label>Vaša provizija (%)</label><input type="number" step="0.1" min="0" max="100" name="comm" value="${o.comm}"><label>Boravišna pristojba (€ po osobi i noći, uključena u cijenu)</label><input type="number" step="0.01" min="0" name="ctax" value="${o.ctax||''}"><label>Osnovna cijena po noći (€)</label><input type="number" step="0.01" min="0" name="price" value="${o.price||''}"><label>Sezone (jedna po retku, npr. 01.06.-31.08. 150)</label><textarea name="seasons" rows="3">${esc(o.seasons)}</textarea><label>Podaci za goste (adresa, WiFi, ključ)</label><textarea name="info" rows="3">${esc(o.info)}</textarea>
+ D.innerHTML=`<form id="f"><h2>${id?'Uredi':'Novi'} apartman</h2><label>Naziv</label><input name="name" value="${esc(o.name)}" required><label>Nazivi u potvrdama Bookinga/Airbnba (odvojeno zarezom)</label><input name="alias" value="${esc(o.alias||'')}" placeholder="npr. Three-Bedroom Apartment"><label>Objekt (grupa apartmana, npr. Villa King)</label><input name="obj" list="ol" value="${esc(o.obj)}"><datalist id="ol">${objs().map(x=>`<option value="${esc(x)}">`).join('')}</datalist><label>Vlasnik</label><input name="owner" value="${esc(o.owner)}"><label>Vaša provizija (%)</label><input type="number" step="0.1" min="0" max="100" name="comm" value="${o.comm}"><label>Boravišna pristojba (€ po osobi i noći, uključena u cijenu)</label><input type="number" step="0.01" min="0" name="ctax" value="${o.ctax||''}"><label>Osnovna cijena po noći (€)</label><input type="number" step="0.01" min="0" name="price" value="${o.price||''}"><label>Sezone (jedna po retku, npr. 01.06.-31.08. 150)</label><textarea name="seasons" rows="3">${esc(o.seasons)}</textarea><label>Podaci za goste (adresa, WiFi, ključ) za poruke</label><textarea name="info" rows="3">${esc(o.info)}</textarea><details class="card" style="padding:8px 10px"><summary><b>Stranica za goste</b> <span class="mu">(što gost vidi na svojoj poveznici)</span></summary><p class="mu">Pišite na engleskom jer stranicu čitaju strani gosti. Prazna polja se ne prikazuju.</p>${GF.map(f=>`<label>${f[1]}</label>${f[2]?`<textarea name="g_${f[0]}" rows="${f[2]}">${esc((o.g||{})[f[0]]||'')}</textarea>`:`<input name="g_${f[0]}" value="${esc((o.g||{})[f[0]]||'')}" placeholder="${f[3]||''}">`}`).join('')}</details>
  <div class="g2"><button class="btn">Spremi</button><button type="button" class="btn g" data-a="x">Odustani</button></div>${id?'<button type="button" class="btn r" data-a="delu" data-id="'+id+'" style="width:100%;margin-top:10px">Obriši</button>':''}</form>`;
- D.showModal();const F=$('#f');F.elements.obj.addEventListener('change',()=>{const x=units.find(u=>u.obj&&u.obj==F.elements.obj.value.trim()&&u.id!=id);if(x){if(x.owner)F.elements.owner.value=x.owner;if(!+F.elements.comm.value&&x.comm)F.elements.comm.value=x.comm}});F.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));await put('units',id||uid(),{...o,name:v.name,alias:(v.alias||'').trim(),obj:(v.obj||'').trim(),owner:v.owner,comm:+v.comm||0,price:+v.price||0,ctax:+v.ctax||0,seasons:v.seasons,info:v.info});const ob=(v.obj||'').trim();if(ob)for(const x of units.filter(u=>u.obj==ob&&u.owner!=v.owner))await put('units',x.id,{...x,owner:v.owner});D.close()}}
+ D.showModal();const F=$('#f');F.elements.obj.addEventListener('change',()=>{const x=units.find(u=>u.obj&&u.obj==F.elements.obj.value.trim()&&u.id!=id);if(x){if(x.owner)F.elements.owner.value=x.owner;if(!+F.elements.comm.value&&x.comm)F.elements.comm.value=x.comm}});F.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));await put('units',id||uid(),{...o,name:v.name,alias:(v.alias||'').trim(),obj:(v.obj||'').trim(),owner:v.owner,comm:+v.comm||0,price:+v.price||0,ctax:+v.ctax||0,seasons:v.seasons,info:v.info,gk:o.gk||newKey(),g:Object.fromEntries(GF.map(f=>[f[0],(v['g_'+f[0]]||'').trim()]))});const ob=(v.obj||'').trim();if(ob)for(const x of units.filter(u=>u.obj==ob&&u.owner!=v.owner))await put('units',x.id,{...x,owner:v.owner});D.close()}}
 document.addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s){if(s=='u')su=e.target.value;else if(s=='c')sc=e.target.value;else sy=e.target.value;render();return}const vv=e.target.dataset&&e.target.dataset.v;if(vv){sf[vv]=e.target.value;render();return}const cc=e.target.dataset&&e.target.dataset.c;if(cc){cmn=+e.target.value;render();return}const k=e.target.dataset&&e.target.dataset.f;if(!k)return;fl[k]=e.target.value;const r=$('#rl');if(r)r.innerHTML=resList()});
 document.addEventListener('change',async e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;const c=cfg(),v=e.target.type=='checkbox'?e.target.checked:e.target.value;cfo=true;if(g.includes('.')){const [a,k]=g.split('.');c[a][k]=+v||0}else c[g]=v;await putT('cfg',JSON.stringify(c))});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;msg='';
- if(window.__D){if(a=='eb'||a=='cell'){const r=t.getBoundingClientRect(),id=a=='eb'?t.dataset.id:(e.clientX-r.left<r.width/2?t.dataset.l:t.dataset.r);if(id)showB(id);return}if(['nb','nu','eu','ne','ee','et','cl','pdf','imp','exp','msg','mcopy','delb','delu','dele'].includes(a))return}
+ if(window.__D){if(a=='eb'||a=='cell'){const r=t.getBoundingClientRect(),id=a=='eb'?t.dataset.id:(e.clientX-r.left<r.width/2?t.dataset.l:t.dataset.r);if(id)showB(id);return}if(['nb','nu','eu','ne','ee','et','cl','pdf','imp','exp','msg','mcopy','delb','delu','dele','gdone','gdel','glink'].includes(a))return}
  if(a=='pvoff'){sessionStorage.removeItem('pv');location.reload();return}
  if(a=='pvon'){sessionStorage.setItem('pv',t.dataset.ow);location.reload();return}
  if(a=='logout'){await SB.auth.signOut();location.reload()}
  else if(a=='acadd'){const i=document.querySelector('[data-oe="'+t.dataset.sl+'"]'),em=i&&i.value.trim();if(!em){accMsg='Upišite e-mail vlasnika.';render();return}await setAcc(em,t.dataset.ow)}
  else if(a=='acdel'){await setAcc(t.dataset.e,'')}
+ else if(a=='glink')await openGLink(t.dataset.id);
+ else if(a=='gsf'){gsf=t.dataset.v;render()}
+ else if(a=='gopen'){gOpen[t.dataset.id]=!gOpen[t.dataset.id];render()}
+ else if(a=='gdone'){const c=gck.find(x=>x.id==t.dataset.id);if(c)await putC(c.id,{...strip0(c),status:c.status=='done'?'new':'done'})}
+ else if(a=='gdel'){if(!t.dataset.s){t.dataset.s=1;t.textContent='Potvrdite brisanje';return}gck=gck.filter(x=>x.id!=t.dataset.id);render();try{await db.doc('checkins/'+t.dataset.id).delete()}catch(x){msg='Brisanje nije uspjelo';render()}}
+ else if(a=='gcopy'){const ok=await copyTxt(t.dataset.v);t.textContent=ok?'✓ Kopirano':'Kopirajte ručno'}
  else if(a=='tab'){tab=t.dataset.t;render()}
  else if(a=='mo'){const d=new Date(month+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+ +t.dataset.n*(tab=='cal'?(+cmn||1):1));month=d.toISOString().slice(0,7);render()}
  else if(a=='cell'){const r=t.getBoundingClientRect(),id=e.clientX-r.left<r.width/2?t.dataset.l:t.dataset.r;id?openBook(id):openBook(null,t.dataset.u,t.dataset.d)}

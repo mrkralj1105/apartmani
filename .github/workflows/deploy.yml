@@ -20,5 +20,6 @@ jobs:
             **/.git*
             **/.git*/**
             schema.sql
+            gosti.sql
             import-data.sql
             README.md

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Welcome</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f8;--cd:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dfe3e8;--ac:#2563eb;--er:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--cd:#1c2025;--tx:#eceff3;--mu:#9aa4b2;--bd:#2d333b;--ac:#6ea0ff;--er:#ff6b6b}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{padding:14px;max-width:640px;margin:auto}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:22px;margin:6px 0 2px}h2{font-size:18px;margin:2px 0 10px}h3{font-size:16px;margin:0 0 8px}
+.mu{color:var(--mu);font-size:14px}.er{color:var(--er)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:600;width:100%}
+.btn.g{background:none;color:var(--ac);border:1px solid var(--bd)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin:3px 0 10px}
+label{font-size:14px;color:var(--mu)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang{display:flex;gap:6px;justify-content:flex-end}.lang button{border:1px solid var(--bd);background:var(--cd);border-radius:8px;padding:5px 10px;font-weight:600;color:var(--mu)}.lang button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+dl{margin:0}dt{font-size:13px;color:var(--mu);margin-top:10px}dt:first-child{margin-top:0}dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+.must{background:#fef3c7;color:#78350f;border-radius:12px;padding:12px;margin-bottom:12px}
+.ok{background:#dcfce7;color:#14532d;border-radius:12px;padding:14px}
+.gst{border-top:2px solid var(--bd);padding-top:12px;margin-top:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tx)}.chk input{width:auto;margin:3px 0 0}
+a{color:var(--ac)}
+</style></head><body><main id="app"><p class="mu">…</p></main>
+<script src="config.js"></script><script src="supabase.js"></script><script src="drzave.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={
+en:{hi:'Welcome to',info:'Apartment information',addr:'Address',map:'Open in Google Maps',cin:'Check-in',cout:'Check-out',from:'from',until:'until',wifi:'WiFi network',wpass:'WiFi password',entry:'How to get in / keys',park:'Parking',rules:'House rules',phone:'Contact',more:'Good to know',
+ must:'Mandatory guest registration: by Croatian law every guest must be registered with the tourist board (eVisitor system) on arrival. Please fill in the form below for all guests, including children, before you arrive.',
+ reg:'Guest registration',stay:'Your stay',arr:'Arrival date',dep:'Departure date',atime:'Estimated arrival time',email:'E-mail',tel:'Phone (with country code)',guest:'Guest',fn:'First name',ln:'Last name',sex:'Gender',m:'Male',f:'Female',dob:'Date of birth',cit:'Citizenship',cob:'Country of birth',pob:'Place of birth',cor:'Country of residence',por:'City of residence',adr:'Address (optional)',dt:'Document type',pass:'Passport',idc:'ID card',oth:'Other',dn:'Document number',add:'+ Add another guest',rm:'Remove this guest',choose:'— choose —',
+ gdpr:'I agree that this data is used only for the mandatory registration of my stay with the Croatian authorities (eVisitor) and deleted afterwards.',send:'Send registration',sending:'Sending…',
+ done:'Thank you! Your registration has been received. We will register you in eVisitor. Have a wonderful stay!',again:'Send another registration',bad:'This link is not valid. Please contact your host.',err:'Sending failed. Please check your connection and try again.',fill:'Please fill in all required fields.',dates:'Departure must be after arrival.'},
+hr:{hi:'Dobro došli u',info:'Informacije o apartmanu',addr:'Adresa',map:'Otvori u Google kartama',cin:'Dolazak (check-in)',cout:'Odlazak (check-out)',from:'od',until:'do',wifi:'WiFi mreža',wpass:'WiFi lozinka',entry:'Ulazak i ključevi',park:'Parking',rules:'Kućni red',phone:'Kontakt',more:'Dobro je znati',
+ must:'Obavezna prijava gostiju: prema hrvatskom zakonu svaki gost mora biti prijavljen turističkoj zajednici (sustav eVisitor) po dolasku. Molimo ispunite obrazac za sve goste, uključujući djecu, prije dolaska.',
+ reg:'Prijava gostiju',stay:'Vaš boravak',arr:'Datum dolaska',dep:'Datum odlaska',atime:'Približno vrijeme dolaska',email:'E-mail',tel:'Telefon (s pozivnim brojem)',guest:'Gost',fn:'Ime',ln:'Prezime',sex:'Spol',m:'Muški',f:'Ženski',dob:'Datum rođenja',cit:'Državljanstvo',cob:'Država rođenja',pob:'Mjesto rođenja',cor:'Država prebivališta',por:'Grad prebivališta',adr:'Adresa (neobavezno)',dt:'Vrsta dokumenta',pass:'Putovnica',idc:'Osobna iskaznica',oth:'Ostalo',dn:'Broj dokumenta',add:'+ Dodaj još jednog gosta',rm:'Ukloni ovog gosta',choose:'— odaberite —',
+ gdpr:'Slažem se da se ovi podaci koriste samo za obaveznu prijavu boravka hrvatskim tijelima (eVisitor) i nakon toga brišu.',send:'Pošalji prijavu',sending:'Šaljem…',
+ done:'Hvala! Vaša prijava je zaprimljena. Prijavit ćemo vas u eVisitor. Ugodan boravak!',again:'Pošalji još jednu prijavu',bad:'Ova poveznica nije ispravna. Javite se domaćinu.',err:'Slanje nije uspjelo. Provjerite vezu i pokušajte ponovno.',fill:'Molimo ispunite sva obavezna polja.',dates:'Odlazak mora biti nakon dolaska.'},
+de:{hi:'Willkommen in',info:'Informationen zur Wohnung',addr:'Adresse',map:'In Google Maps öffnen',cin:'Check-in',cout:'Check-out',from:'ab',until:'bis',wifi:'WLAN-Netz',wpass:'WLAN-Passwort',entry:'Zugang / Schlüssel',park:'Parken',rules:'Hausordnung',phone:'Kontakt',more:'Gut zu wissen',
+ must:'Pflichtanmeldung: Nach kroatischem Gesetz muss jeder Gast bei der Ankunft beim Tourismusverband (System eVisitor) angemeldet werden. Bitte füllen Sie das Formular für alle Gäste, auch Kinder, vor der Anreise aus.',
+ reg:'Gästeanmeldung',stay:'Ihr Aufenthalt',arr:'Anreisedatum',dep:'Abreisedatum',atime:'Voraussichtliche Ankunftszeit',email:'E-Mail',tel:'Telefon (mit Ländervorwahl)',guest:'Gast',fn:'Vorname',ln:'Nachname',sex:'Geschlecht',m:'Männlich',f:'Weiblich',dob:'Geburtsdatum',cit:'Staatsangehörigkeit',cob:'Geburtsland',pob:'Geburtsort',cor:'Wohnsitzland',por:'Wohnort',adr:'Adresse (optional)',dt:'Dokumentart',pass:'Reisepass',idc:'Personalausweis',oth:'Sonstiges',dn:'Dokumentnummer',add:'+ Weiteren Gast hinzufügen',rm:'Diesen Gast entfernen',choose:'— auswählen —',
+ gdpr:'Ich bin einverstanden, dass diese Daten nur für die gesetzliche Anmeldung bei den kroatischen Behörden (eVisitor) verwendet und danach gelöscht werden.',send:'Anmeldung senden',sending:'Wird gesendet…',
+ done:'Vielen Dank! Ihre Anmeldung ist eingegangen. Wir melden Sie im eVisitor an. Schönen Aufenthalt!',again:'Weitere Anmeldung senden',bad:'Dieser Link ist ungültig. Bitte kontaktieren Sie Ihren Gastgeber.',err:'Senden fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.',fill:'Bitte alle Pflichtfelder ausfüllen.',dates:'Die Abreise muss nach der Anreise liegen.'}};
+const P=new URLSearchParams(location.search),KEY=P.get('k')||'';
+let L=P.get('l')||((navigator.language||'en').slice(0,2)),U=null,SB=null,G=[{}],S={},sent=false,err='';
+if(!T[L])L='en';const t=k=>T[L][k];
+const CI=()=>L=='hr'?2:L=='de'?3:1;
+const cOpts=v=>{const ci=CI();return `<option value="">${t('choose')}</option>`+[...(window.DRZAVE||[])].sort((a,b)=>a[ci].localeCompare(b[ci],L)).map(c=>`<option value="${c[0]}" ${c[0]==v?'selected':''}>${esc(c[ci])}</option>`).join('')};
+function grab(){const f=$('#f');if(!f)return;S={from:f.from.value,to:f.to.value,tin:f.tin.value,email:f.email.value,tel:f.tel.value,ok:f.ok.checked};
+ G=[...document.querySelectorAll('.gst')].map(d=>{const o={};d.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value);return o})}
+const inp=(k,v,ty,req)=>`<input data-k="${k}" type="${ty||'text'}" value="${esc(v||'')}" ${req===false?'':'required'}>`;
+function gForm(g,i){return `<div class="gst"><h3>${t('guest')} ${i+1}</h3><div class="g2"><div><label>${t('fn')}</label>${inp('fn',g.fn)}</div><div><label>${t('ln')}</label>${inp('ln',g.ln)}</div></div>
+<div class="g2"><div><label>${t('sex')}</label><select data-k="sex" required><option value="">${t('choose')}</option><option value="M" ${g.sex=='M'?'selected':''}>${t('m')}</option><option value="F" ${g.sex=='F'?'selected':''}>${t('f')}</option></select></div><div><label>${t('dob')}</label>${inp('dob',g.dob,'date')}</div></div>
+<label>${t('cit')}</label><select data-k="cit" required>${cOpts(g.cit)}</select>
+<div class="g2"><div><label>${t('cob')}</label><select data-k="cob" required>${cOpts(g.cob)}</select></div><div><label>${t('pob')}</label>${inp('pob',g.pob)}</div></div>
+<div class="g2"><div><label>${t('cor')}</label><select data-k="cor" required>${cOpts(g.cor)}</select></div><div><label>${t('por')}</label>${inp('por',g.por)}</div></div>
+<label>${t('adr')}</label>${inp('adr',g.adr,'text',false)}
+<div class="g2"><div><label>${t('dt')}</label><select data-k="dt" required><option value="">${t('choose')}</option>${['pass','idc','oth'].map(x=>`<option value="${x}" ${g.dt==x?'selected':''}>${t(x)}</option>`).join('')}</select></div><div><label>${t('dn')}</label>${inp('dn',g.dn)}</div></div>
+${i?`<button type="button" class="btn g" data-rm="${i}">${t('rm')}</button>`:''}</div>`}
+function render(){
+ const lang=`<div class="lang">${['en','hr','de'].map(l=>`<button data-l="${l}" class="${l==L?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
+ if(!U){$('#app').innerHTML=lang+`<div class="card">${err?`<p class="er">${esc(err)}</p>`:'<p class="mu">…</p>'}</div>`;return}
+ const g=U.g||{},row=(k,v)=>v?`<dt>${t(k)}</dt><dd>${esc(v)}</dd>`:'';
+ let info=(g.addr?`<dt>${t('addr')}</dt><dd>${esc(g.addr)}${g.map?`<br><a href="${esc(/^https?:\/\//.test(g.map)?g.map:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g.addr))}" target="_blank" rel="noopener">${t('map')}</a>`:''}</dd>`:'')
+  +(g.cin?`<dt>${t('cin')}</dt><dd>${t('from')} ${esc(g.cin)}</dd>`:'')+(g.cout?`<dt>${t('cout')}</dt><dd>${t('until')} ${esc(g.cout)}</dd>`:'')
+  +row('wifi',g.wifi)+row('wpass',g.wpass)+row('entry',g.entry)+row('park',g.park)+row('rules',g.rules)
+  +(g.phone?`<dt>${t('phone')}</dt><dd><a href="tel:${esc(g.phone.replace(/[^+\d]/g,''))}">${esc(g.phone)}</a></dd>`:'')+row('more',g.more||(!Object.keys(g).some(k=>g[k])?U.info:''));
+ let h=lang+`<h1>${t('hi')} ${esc(U.name)}</h1>${U.obj?`<p class="mu" style="margin:0 0 12px">${esc(U.obj)}</p>`:'<div style="height:10px"></div>'}`
+  +(info?`<div class="card"><h2>${t('info')}</h2><dl>${info}</dl></div>`:'');
+ if(sent)return $('#app').innerHTML=h+`<div class="ok">✓ ${t('done')}</div><p><button class="btn g" id="again">${t('again')}</button></p>`,$('#again').onclick=()=>{sent=false;G=[{}];render()};
+ h+=`<div class="must">⚠ ${t('must')}</div><form id="f" class="card" novalidate><h2>${t('reg')}</h2>
+<div class="g2"><div><label>${t('arr')}</label><input name="from" type="date" required value="${esc(S.from||'')}"></div><div><label>${t('dep')}</label><input name="to" type="date" required value="${esc(S.to||'')}"></div></div>
+<div class="g2"><div><label>${t('atime')}</label><input name="tin" type="time" value="${esc(S.tin||'')}"></div><div><label>${t('tel')}</label><input name="tel" type="tel" value="${esc(S.tel||'')}"></div></div>
+<label>${t('email')}</label><input name="email" type="email" value="${esc(S.email||'')}">
+${G.map(gForm).join('')}
+<button type="button" class="btn g" id="add" style="margin:4px 0 14px">${t('add')}</button>
+<label class="chk"><input type="checkbox" name="ok" required ${S.ok?'checked':''}><span>${t('gdpr')}</span></label>
+<p id="msg" class="er">${esc(err)}</p><button class="btn" id="go">${t('send')}</button></form>`;
+ $('#app').innerHTML=h;
+ $('#add').onclick=()=>{grab();G.push({cor:G[0].cor,cit:G[0].cit,cob:'',por:G[0].por,adr:G[0].adr});render()};
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{grab();G.splice(+b.dataset.rm,1);render()});
+ $('#f').onsubmit=async e=>{e.preventDefault();grab();const f=$('#f');err='';
+  if(!f.checkValidity()){$('#msg').textContent=t('fill');const x=f.querySelector(':invalid');if(x)x.focus();return}
+  if(S.to<=S.from){$('#msg').textContent=t('dates');return}
+  const b=$('#go');b.disabled=true;b.textContent=t('sending');
+  try{const r=await SB.rpc('guest_checkin',{p_key:KEY,p_data:{from:S.from,to:S.to,tin:S.tin,email:S.email.trim(),tel:S.tel.trim(),lang:L,guests:G.map(g=>({...g,fn:g.fn.trim(),ln:g.ln.trim()}))}});if(r.error)throw r.error;sent=true;S={};render();scrollTo(0,0)}
+  catch(x){b.disabled=false;b.textContent=t('send');$('#msg').textContent=t('err')+(x&&x.message?' ('+x.message+')':'')}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;grab();L=b.dataset.l;document.documentElement.lang=L;history.replaceState(null,'','?k='+encodeURIComponent(KEY)+'&l='+L);render()});
+(async()=>{document.documentElement.lang=L;render();const C=window.APP_CONFIG||{};
+ try{SB=supabase.createClient(C.url,C.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const r=await SB.rpc('guest_info',{p_key:KEY});if(r.error)throw r.error;if(!r.data){err=t('bad');render();return}U=r.data;document.title=U.name}
+ catch(x){err=KEY?t('err'):t('bad')}render()})();
+</script></body></html>
