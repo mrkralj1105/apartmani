@@ -121,7 +121,7 @@ const pickF=(o,F)=>{const r={};F.forEach(k=>{if(o[k]!==undefined&&o[k]!==null)r[
 const pickB=o=>{const r={};Object.keys(o).forEach(k=>{if(!BSKIP.includes(k)&&o[k]!==undefined&&o[k]!==null)r[k]=o[k]});return r};
 const strip=o=>{const c={...o};delete c.at;return c};
 const cj=o=>JSON.stringify(o,Object.keys(o).sort());
-let SB=null,myEmail='',myOwner='',acc=[],accLoaded=false,accMsg='';
+let SB=null,myEmail='',myOwner='',acc=[],accLoaded=false,accMsg='',PV='';
 function mkDb(){
  async function fetchAll(t){let out=[],from=0;for(;;){const r=await SB.from(t).select('id,data').order('id').range(from,from+999);if(r.error)throw r.error;out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
  return{
@@ -138,16 +138,18 @@ async function loadAcc(){try{const r=await SB.rpc('admin_list_access');acc=r.dat
 async function setAcc(email,owner){accMsg='';try{const r=await SB.rpc('admin_set_owner',{p_email:email,p_owner:owner});if(r.error)throw r.error;accMsg=owner?'Spremljeno.':'Pristup uklonjen.'}catch(e){accMsg='Greška: '+(e.message||e)}await loadAcc();render()}
 function accessCard(){if(!db||window.__D)return '';if(!accLoaded){accLoaded=true;loadAcc()}
  const os=[...new Set(units.map(u=>u.owner).filter(Boolean))];
- return `<div class="card"><h2>Pristup vlasnika (uživo)</h2><p class="mu">1) Vlasnik otvori ovu stranicu i odabere Registracija (e-mail i lozinka) te potvrdi e-mail. 2) Ovdje upišite njegov e-mail pored njegova imena i pritisnite Dodaj. Vlasnik tada uživo vidi samo svoje apartmane, samo za čitanje, uključujući kontakt podatke gostiju i bilješke.</p>`+os.map(o=>{const li=acc.filter(x=>x.owner_name==o);return `<label>${esc(o)}</label>`+li.map(x=>`<p style="margin:2px 0">${esc(x.email)} <button class="btn" data-a="acdel" data-e="${esc(x.email)}" style="padding:2px 8px">Ukloni</button></p>`).join('')+`<div style="display:flex;gap:6px"><input data-oe="${slug(o)}" type="email" placeholder="e-mail vlasnika" autocomplete="off"><button class="btn" data-a="acadd" data-ow="${esc(o)}" data-sl="${slug(o)}" style="height:42px;margin-top:3px">Dodaj</button></div>`}).join('')+(accMsg?`<p class="mu">${esc(accMsg)}</p>`:'')+'</div>'}
+ return `<div class="card"><h2>Pristup vlasnika (uživo)</h2><p class="mu">1) Vlasnik otvori ovu stranicu i odabere Registracija (e-mail i lozinka) te potvrdi e-mail. 2) Ovdje upišite njegov e-mail pored njegova imena i pritisnite Dodaj. Vlasnik tada uživo vidi samo svoje apartmane, samo za čitanje, uključujući kontakt podatke gostiju i bilješke.</p>`+os.map(o=>{const li=acc.filter(x=>x.owner_name==o);return `<label>${esc(o)}</label><button class="btn" data-a="pvon" data-ow="${esc(o)}" style="padding:4px 10px;margin:2px 0 6px">Pregledaj kao vlasnik</button>`+li.map(x=>`<p style="margin:2px 0">${esc(x.email)} <button class="btn" data-a="acdel" data-e="${esc(x.email)}" style="padding:2px 8px">Ukloni</button></p>`).join('')+`<div style="display:flex;gap:6px"><input data-oe="${slug(o)}" type="email" placeholder="e-mail vlasnika" autocomplete="off"><button class="btn" data-a="acadd" data-ow="${esc(o)}" data-sl="${slug(o)}" style="height:42px;margin-top:3px">Dodaj</button></div>`}).join('')+(accMsg?`<p class="mu">${esc(accMsg)}</p>`:'')+'</div>'}
 function emptyOwner(){return `<div class="card"><h2>Pregled za vlasnika</h2><p>Za račun <b>${esc(myEmail)}</b> još nema rezervacija ili apartmana.</p><p class="mu">Ako ste tek dobili pristup, osvježite stranicu. Ako se ništa ne pojavi, javite upravitelju ovaj e-mail.</p></div>`}
 function subscribeAll(){let n=0;const ok=()=>{if(++n>=2)loading=false;render()},er=e=>{loading=false;msg='Podaci se ne mogu učitati: '+(e&&e.message||'');render()};
- db.collection('units').onSnapshot(s=>{units=s.docs.map(d=>({...d.data(),id:d.id}));ok()},er);
- db.collection('bookings').onSnapshot(s=>{bk=s.docs.map(d=>({...d.data(),id:d.id}));ok()},er);
- db.collection('tpl').onSnapshot(s=>{tpl={};s.docs.forEach(d=>{tpl[d.id]=d.data().text});render()},er);
- db.collection('exp').onSnapshot(s=>{ex=s.docs.map(d=>({...d.data(),id:d.id}));render()},er);
+ // Pregled kao vlasnik: upravitelj dobiva sve, pa ovdje filtriramo isto kao RLS za vlasnika (schema.sql).
+ let rU=[],rB=[],rE=[];const pv=()=>{if(!PV){units=rU;bk=rB;ex=rE;return}units=rU.filter(u=>u.owner==PV);const ids=new Set(units.map(u=>u.id));bk=rB.filter(b=>ids.has(b.unit));ex=rE.filter(x=>ids.has(x.unit))};
+ db.collection('units').onSnapshot(s=>{rU=s.docs.map(d=>({...d.data(),id:d.id}));pv();ok()},er);
+ db.collection('bookings').onSnapshot(s=>{rB=s.docs.map(d=>({...d.data(),id:d.id}));pv();ok()},er);
+ db.collection('tpl').onSnapshot(s=>{tpl={};s.docs.forEach(d=>{if(!PV||d.id=='cfg'||d.id=='seasons')tpl[d.id]=d.data().text});render()},er);
+ db.collection('exp').onSnapshot(s=>{rE=s.docs.map(d=>({...d.data(),id:d.id}));pv();render()},er);
  setTimeout(()=>{if(loading){loading=false;render()}},10000)}
 function startOwner(){document.body.classList.add('ro');TABS.splice(0,TABS.length,...TABS.filter(t=>['cal','shifts','res','rep','stat'].includes(t[0])));tab='cal';
- window.__D={title:'Pregled za vlasnika: '+myOwner+' · samo za čitanje, podaci se osvježavaju uživo'};subscribeAll()}
+ window.__D={title:(PV?'PREGLED KAO VLASNIK (vidite točno ono što vidi vlasnik) · ':'')+'Pregled za vlasnika: '+myOwner+' · samo za čitanje, podaci se osvježavaju uživo'};subscribeAll()}
 function authView(mode,note){loading=false;$('#nav').innerHTML='';
  const rec=mode=='recover';
  $('#app').innerHTML=`<div class="card" style="max-width:420px;margin:30px auto"><h2>Upravljanje apartmanima</h2><form id="lf">`+(rec?`<p>Upišite novu lozinku.</p><label>Nova lozinka</label><input name="p" type="password" required minlength="6" autocomplete="new-password">`:`<label>E-mail</label><input name="e" type="email" required autocomplete="username"><label>Lozinka</label><input name="p" type="password" minlength="6" autocomplete="current-password">`)+`<p class="warn" id="lm" ${note?'':'hidden'}>${esc(note||'')}</p><button class="btn" style="width:100%">${rec?'Spremi lozinku':'Prijava'}</button>`+(rec?'':`<p style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn" id="lr" style="flex:1">Registracija</button><button type="button" class="btn" id="lx" style="flex:1">Zaboravljena lozinka</button></p>`)+`</form></div>`;
@@ -163,7 +165,7 @@ const roText=h=>h.replace(/Dodirnite prazno polje za novu rezervaciju, a obojeno
 function showB(id){const b=bk.find(x=>x.id==id);if(!b)return;const u=units.find(x=>x.id==b.unit)||{},C0=cfg(),k=calcB(b,C0),M=r2((C0.bs=='net'?k.net:C0.bs=='grossx'?k.G-k.T:k.G)*(+u.comm||0)/100),est=(k.est.C&&C0.cc[b.ch]>0)||(k.est.P&&C0.pf[b.ch]>0),r=(a,v)=>v||v===0?`<tr><td>${a}</td><td><b>${v}</b></td></tr>`:'',D=$('#dlg'),fin=b.ch=='block'||b.canc;
  D.innerHTML=`<h2>${esc(b.guest||'(bez imena)')}</h2><table class="t">`+r('Apartman',esc(ufull(u)))+r('Dolazak',fmt(b.from)+' u '+(b.tin||'14:00'))+r('Odlazak',fmt(b.to)+' u '+(b.tout||'10:00'))+r('Noći',nights(b.from,b.to))+r('Zemlja',esc(b.country||''))+r('Grad',esc(b.city||''))+r('Mobitel',b.phone?esc(b.phone)+' '+waA(b.phone):'')+r('Email',b.email?esc(b.email):'')+r('Gosti',persons(b)+(b.cage?' (dob djece: '+esc(b.cage)+')':''))+r('Kanal',(CH[b.ch]||CH.block)[0]+(b.canc?' · OTKAZANA':''))+r('Tarifa',esc([b.nonref?'Nepovratna':'',b.rate,b.disc].filter(Boolean).join(' · ')))+r('Napomena',b.note?esc(b.note):'')+(fin?'':r('Ukupno',eur(k.G))+r('Boravišna pristojba',eur(k.T))+r('Provizija kanala',eur(k.C))+r('Naknada za plaćanje',eur(k.F))+r('Isplata kanala',eur(k.P))+r('Provizija upravitelja',eur(M))+r('Vlasniku pripada',eur(r2(k.net-M))))+'</table>'+(est&&!fin?'<p class="mu">Neki su iznosi izračun, a ne stvarni iznosi kanala.</p>':'')+'<button class="btn g" data-a="x" style="width:100%;margin-top:12px">Zatvori</button>';D.showModal()}
 function render(){
- $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('')+'<button data-a="logout" style="flex:0 0 auto">Odjava</button>';
+ $('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('')+(PV?'<button data-a="pvoff" style="flex:0 0 auto;background:#0ea5e9;color:#fff">Natrag na upravitelja</button>':'<button data-a="logout" style="flex:0 0 auto">Odjava</button>');
  const m=(window.__D&&window.__D.title?`<div class="warn" style="background:rgba(14,165,233,.18);color:inherit">${esc(window.__D.title)}</div>`:'')+(msg?`<div class="warn">${esc(msg)}</div>`:'');
  if(loading){$('#app').innerHTML='<p class="mu">Učitavanje…</p>';return}
  if(window.__D&&!units.length){$('#app').innerHTML=m+emptyOwner();return}
@@ -425,6 +427,8 @@ document.addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset
 document.addEventListener('change',async e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;const c=cfg(),v=e.target.type=='checkbox'?e.target.checked:e.target.value;cfo=true;if(g.includes('.')){const [a,k]=g.split('.');c[a][k]=+v||0}else c[g]=v;await putT('cfg',JSON.stringify(c))});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;msg='';
  if(window.__D){if(a=='eb'||a=='cell'){const r=t.getBoundingClientRect(),id=a=='eb'?t.dataset.id:(e.clientX-r.left<r.width/2?t.dataset.l:t.dataset.r);if(id)showB(id);return}if(['nb','nu','eu','ne','ee','et','cl','pdf','imp','exp','msg','mcopy','delb','delu','dele'].includes(a))return}
+ if(a=='pvoff'){sessionStorage.removeItem('pv');location.reload();return}
+ if(a=='pvon'){sessionStorage.setItem('pv',t.dataset.ow);location.reload();return}
  if(a=='logout'){await SB.auth.signOut();location.reload()}
  else if(a=='acadd'){const i=document.querySelector('[data-oe="'+t.dataset.sl+'"]'),em=i&&i.value.trim();if(!em){accMsg='Upišite e-mail vlasnika.';render();return}await setAcc(em,t.dataset.ow)}
  else if(a=='acdel'){await setAcc(t.dataset.e,'')}
@@ -460,7 +464,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  myEmail=session.user.email||'';
  let me=null;try{const r=await SB.from('app_users').select('role,owner_name').eq('user_id',session.user.id).maybeSingle();if(r.error)throw r.error;me=r.data}catch(e){loading=false;msg='Greška pri prijavi: '+(e.message||e);render();return}
  if(!me){noRole();return}
- if(me.role=='admin')subscribeAll();else{OM=true;myOwner=me.owner_name||'';startOwner()}
+ if(me.role=='admin'){PV=sessionStorage.getItem('pv')||'';if(PV){db.doc=()=>({async set(){},async delete(){}});myOwner=PV;startOwner()}else subscribeAll()}else{OM=true;myOwner=me.owner_name||'';startOwner()}
 })();
 render();
 </script></body></html>
