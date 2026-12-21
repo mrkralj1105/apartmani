@@ -325,7 +325,7 @@ function priceInit(){const f=$('#f'),h=$('#ph'),A=f.elements.amount;let auto=!A.
  const run=()=>{const r=priceCalc(f.elements.unit.value,f.elements.from.value,f.elements.to.value);h.textContent=r?`Po cjeniku: ${r.n} noći = ${eur(r.s)}`:'';if(r&&auto)A.value=r.s};
  ['unit','from','to'].forEach(n=>f.elements[n].addEventListener('change',run));run()}
 // ===== Stranica za goste i online prijava (eVisitor) =====
-const GF=[['addr','Adresa',0,'npr. Ulica 1, 20000 Dubrovnik'],['map','Google Maps poveznica (neobavezno)',0,'https://maps.app.goo.gl/...'],['cin','Check-in od (sat)',0,'14:00'],['cout','Check-out do (sat)',0,'10:00'],['wifi','WiFi mreža',0,''],['wpass','WiFi lozinka',0,''],['entry','Ulazak i ključevi',3,''],['park','Parking',2,''],['rules','Kućni red',3,''],['phone','Kontakt telefon',0,'+385 ...'],['more','Ostalo (plaže, restorani, savjeti)',3,'']];
+const GF=[['ev','eVisitor poveznica za prijavu gostiju (zalijepite iz eVisitora)',0,'https://...'],['addr','Adresa',0,'npr. Ulica 1, 20000 Dubrovnik'],['map','Google Maps poveznica (neobavezno)',0,'https://maps.app.goo.gl/...'],['cin','Check-in od (sat)',0,'14:00'],['cout','Check-out do (sat)',0,'10:00'],['wifi','WiFi mreža',0,''],['wpass','WiFi lozinka',0,''],['entry','Ulazak i ključevi',3,''],['park','Parking',2,''],['rules','Kućni red',3,''],['phone','Kontakt telefon',0,'+385 ...'],['more','Ostalo (plaže, restorani, savjeti)',3,'']];
 let gck=[],gErr='',gOpen={},gsf='new',gsu='';
 const newKey=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('')};
 const gLink=u=>location.origin+location.pathname.replace(/[^/]*$/,'')+'gost.html?k='+u.gk;
@@ -344,8 +344,8 @@ async function openGLink(id){let u=units.find(x=>x.id==id);if(!u)return;
 function gstV(){
  if(gErr)return `<div class="card"><h2>Prijave gostiju</h2><p class="er">Tablica za prijave još nije postavljena u bazi.</p><p class="mu">Upravitelj treba jednom pokrenuti datoteku <b>gosti.sql</b> u Supabase SQL Editoru. (${esc(gErr)})</p></div>`;
  const td=today(),soon=addD(td,7);
- const miss=bk.filter(b=>!b.canc&&b.ch!='block'&&b.from>=addD(td,-1)&&b.from<=soon&&!gck.some(c=>c.unit==b.unit&&c.from<b.to&&b.from<c.to)).sort((a,b)=>a.from.localeCompare(b.from));
- let h=`<div class="card"><h2>Prijave gostiju (eVisitor)</h2><p class="mu">Gosti ispunjavaju prijavu na stranici svog apartmana (Apartmani, 🔗 Stranica za goste). Podatke odavde upišite u eVisitor, zatim označite <b>Prijavljeno</b>. Nakon prijave prijavu obrišite (podaci o dokumentima ne trebaju se čuvati).</p></div>`;
+ const evU=new Set(units.filter(u=>u.g&&u.g.ev).map(u=>u.id)),miss=bk.filter(b=>!b.canc&&b.ch!='block'&&!evU.has(b.unit)&&b.from>=addD(td,-1)&&b.from<=soon&&!gck.some(c=>c.unit==b.unit&&c.from<b.to&&b.from<c.to)).sort((a,b)=>a.from.localeCompare(b.from));
+ let h=`<div class="card"><h2>Prijave gostiju (eVisitor)</h2><p class="mu">Gosti ispunjavaju prijavu na stranici svog apartmana (Apartmani, 🔗 Stranica za goste). Ako je u apartmanu upisana eVisitor poveznica, gosti se prijavljuju izravno u eVisitor i ovdje se ne pojavljuju. Inače podatke odavde upišite u eVisitor, zatim označite <b>Prijavljeno</b>. Nakon prijave prijavu obrišite (podaci o dokumentima ne trebaju se čuvati).</p></div>`;
  if(miss.length)h+=`<div class="warn"><b>Dolasci u idućih 7 dana bez online prijave: ${miss.length}</b><br>`+miss.map(b=>`${fmt(b.from)} · ${esc(uname(b.unit))} · ${esc(b.guest||'')}`).join('<br>')+'</div>';
  const nN=gck.filter(c=>c.status!='done').length;
  h+=`<div class="seg"><button data-a="gsf" data-v="new" class="${gsf=='new'?'on':''}">Nove (${nN})</button><button data-a="gsf" data-v="done" class="${gsf=='done'?'on':''}">Prijavljene</button><button data-a="gsf" data-v="" class="${gsf==''?'on':''}">Sve</button></div>`;
