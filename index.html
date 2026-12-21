@@ -327,7 +327,7 @@ function shifts(){
   h+=`<div class="card" data-a="eb" data-id="${b.id}" style="border-left:5px solid ${e.i?'#16a34a':'#dc2626'}"><div class="row"><div><b>${e.i?'🟢 Dolazak':'🔴 Odlazak'} · ${e.t}</b>${same?' <span class="tag" style="background:#d97706">↔ smjena istog dana</span>':''}<div>${esc(uname(b.unit))}</div></div>${waA(b.phone)}</div><div><b>${esc(b.guest||'(bez imena)')}</b>${b.country?' · '+esc(b.country):''}</div><div class="mu">${[ps,e.i?nights(b.from,b.to)+' noći':'',b.nonref?'Nepovratna':''].filter(Boolean).join(' · ')}</div>${b.note?`<div style="margin-top:6px">${noteTags(b.note)}</div><div class="note">📝 ${esc(b.note)}</div>`:''}</div>`});
  return h}
 function res(){
- return '<button class="btn" data-a="nb" style="width:100%;margin-bottom:10px">+ Nova rezervacija</button><details class="card" id="pdet"'+(pdfS.open?' open':'')+'><summary><b>Uvoz Booking.com potvrde</b></summary><input type="file" id="pf" accept=".pdf,application/pdf" style="margin-top:10px">'+(pdfS.file?'<p class="mu" style="margin:0 0 8px">Odabrano: '+esc(pdfS.file.name)+'</p>':'')+'<label>…ili zalijepite tekst potvrde</label><textarea id="pt" rows="3">'+esc(pdfS.txt)+'</textarea><button class="btn g" data-a="pdf">Pročitaj potvrdu</button><p id="pr" class="mu">'+esc(pdfS.msg)+'</p></details>'+filterBar()+'<div id="rl">'+resList()+'</div>'}
+ return '<button class="btn" data-a="nb" style="width:100%;margin-bottom:10px">+ Nova rezervacija</button><details class="card" id="pdet"'+(pdfS.open?' open':'')+'><summary><b>Uvoz Booking.com potvrde</b></summary><input type="file" id="pf" accept=".pdf,application/pdf" style="margin-top:10px">'+(pdfS.file?'<p class="mu" style="margin:0 0 8px">Odabrano: '+esc(pdfS.file.name)+'</p>':'')+'<label>…ili zalijepite tekst potvrde</label><textarea id="pt" rows="3">'+esc(pdfS.txt)+'</textarea><button class="btn g" data-a="pdf">Pročitaj potvrdu</button><p id="pr" class="mu">'+esc(pdfS.msg)+'</p></details>'+'<details class="card" id="xdet"'+(xS.open?' open':'')+'><summary><b>Uvoz više rezervacija iz tablice (Excel/CSV)</b></summary><p class="mu" style="margin-top:8px">Na Bookingu (Extranet, Rezervacije) ili Airbnbu (Rezervacije, Izvoz) odaberite razdoblje i preuzmite popis rezervacija. Može i vaša tablica sa stupcima Dolazak, Odlazak, Gost, Apartman, Iznos. Prije spremanja vidjet ćete popis.</p><input type="file" id="xf" accept=".xls,.xlsx,.csv,.ods,.txt">'+(xS.busy?'':xView())+'<p id="xr" class="mu">'+esc(xS.msg)+'</p></details>'+filterBar()+'<div id="rl">'+resList()+'</div>'}
 const today=()=>new Date().toISOString().slice(0,10);
 const mb=()=>{const [y,m]=month.split('-').map(Number);return `<div class="bar"><button data-a="mo" data-n="-1">‹</button><b>${MN[m-1]} ${y}.</b><button data-a="mo" data-n="1">›</button></div>`};
 async function putE(id,o){const i=ex.findIndex(x=>x.id==id),r={...o,id};i<0?ex.push(r):ex[i]=r;try{if(db)await db.doc('exp/'+id).set(o);else save()}catch(e){msg='Spremanje nije uspjelo: '+(e.message||e)}render()}
@@ -579,6 +579,89 @@ async function doPdf(){const f=pdfS.file||($('#pf')&&$('#pf').files[0]),t0=pdfS.
  pm('');pdfS.file=null;pdfS.txt='';const pf=$('#pf');if(pf)pf.value='';
  const ex=r.uid&&bk.find(x=>x.uid==r.uid);if(ex){msg='Ova rezervacija već postoji.';openBook(ex.id);return}
  openBook(null,null,null,r)}
+// Uvoz više rezervacija iz tablice (Booking/Airbnb izvoz ili vlastiti Excel/CSV). Stanje je izvan prikaza (vidi pdfS).
+const xS={open:false,file:null,name:'',items:null,rooms:[],map:{},ch:'booking',defU:'',inclC:false,msg:'',busy:false,hasUnit:false,hasCh:false};
+document.addEventListener('toggle',e=>{if(e.target.id=='xdet')xS.open=e.target.open},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='xf'&&t.files[0]){xS.file=t.files[0];xS.open=true;xRead()}
+ else if(t.dataset&&t.dataset.xr!=null){xS.map[t.dataset.xr]=t.value;xBuild()}
+ else if(t.id=='xch'){xS.ch=t.value;xBuild()}else if(t.id=='xdu'){xS.defU=t.value;xBuild()}else if(t.id=='xc'){xS.inclC=t.checked;xBuild()}});
+function needXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Ne mogu učitati čitač tablica. Provjerite internet.'));document.head.appendChild(s)})}
+const XF={num:['book number','book nr','booking number','reservation number','reservation id','confirmation code','broj rezervacije','id rezervacije','rezervacija'],
+ from:['check in','checkin','arrival','start date','dolazak','datum dolaska','prijava','od'],
+ to:['check out','checkout','departure','end date','odlazak','datum odlaska','odjava','do'],
+ nights:['duration nights','nights','of nights','number of nights','broj nocenja','nocenja','broj noci','noci'],
+ guest:['guest names','guest name s','guest name','guest','gost','ime gosta','ime i prezime','booked by','booker name','name','ime'],
+ unit:['unit type','room type','room name','listing','apartman','smjestaj','smjestajna jedinica','jedinica','property','room','roomid'],
+ amount:['price','total price','total','total payout','earnings','gross earnings','amount','iznos','cijena','ukupno','ukupan iznos','prihod'],
+ prov:['commission amount','commission','host service fee','service fee','provizija','provizija kanala'],
+ status:['status','stanje'],adl:['adults','of adults','odrasli','broj odraslih'],chd:['children','of children','djeca','broj djece'],inf:['of infants','infants','bebe'],
+ cage:['children s ages','childrens ages','children ages','dob djece'],pax:['people','persons','guests','number of guests','of guests','osobe','broj osoba','broj gostiju','gosti'],
+ country:['booker country','country','drzava','zemlja'],phone:['phone number','phone','telephone','mobile','contact','telefon','mobitel','kontakt'],
+ email:['email','e mail'],note:['remarks','special requests','notes','note','napomena','napomene'],ch:['channel','source','kanal','izvor'],city:['city','grad']};
+const xN=h=>nz(h).replace(/%/g,' pct ').replace(/\((eur|€|hrk|kn)\)|\b(eur|€)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function xCols(row){const H=row.map(xN),c={},used=new Set();
+ for(const k in XF)for(const s of XF[k]){const i=H.findIndex((h,j)=>h==s&&!used.has(j));if(i>=0){c[k]=i;used.add(i);break}}
+ for(const k in XF)if(c[k]==null)for(const s of XF[k].filter(s=>s.length>=6)){const i=H.findIndex((h,j)=>h.includes(s)&&!h.includes('pct')&&!used.has(j));if(i>=0){c[k]=i;used.add(i);break}}
+ return c}
+const p2=n=>String(n).padStart(2,'0'),MO={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,sij:1,velj:2,ozu:3,tra:4,svi:5,lip:6,srp:7,kol:8,ruj:9,lis:10,stu:11,pro:12,mai:5,okt:10,dez:12};
+function xDate(v,mdy){if(v==null||v==='')return '';
+ if(typeof v=='number'){if(v>20000&&v<80000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);return ''}
+ const s=String(v).trim();let m;const ok=(y,mo,d)=>{y=+y;if(y<100)y+=2000;return mo>=1&&mo<=12&&d>=1&&d<=31?y+'-'+p2(mo)+'-'+p2(d):''};
+ if(m=s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/))return ok(m[1],+m[2],+m[3]);
+ if(m=s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{2,4})/))return ok(m[3],+m[2],+m[1]);
+ if(m=s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})/)){const a=+m[1],b=+m[2];return a>12||(b<=12&&!mdy)?ok(m[3],b,a):ok(m[3],a,b)}
+ if(m=s.match(/(\d{1,2})\.?\s+([a-zčćžšđ]{3,})\.?,?\s+(\d{4})/i)){const k=nz(m[2]),mo=MO[k.slice(0,3)]||MO[k.slice(0,4)];return mo?ok(m[3],mo,+m[1]):''}
+ if(m=s.match(/([a-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/i)){const mo=MO[nz(m[1]).slice(0,3)];return mo?ok(m[3],mo,+m[2]):''}
+ return ''}
+const xNum=v=>typeof v=='number'?v:amt(String(v||''));
+async function xRead(){const f=xS.file,pm=m=>{xS.msg=m;const p=$('#xr');if(p)p.textContent=m};xS.items=null;xS.name=f.name;pm('Čitam tablicu…');
+ try{await needXlsx();let wb;
+  if(/\.(csv|txt)$/i.test(f.name)||/csv|text\/plain/.test(f.type)){let t=await f.text();if(t.includes('\ufffd'))t=new TextDecoder('windows-1250').decode(await f.arrayBuffer());wb=XLSX.read(t,{type:'string',raw:true})}
+  else wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});
+  let best=null;for(const n of wb.SheetNames){const A=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+   for(let i=0;i<Math.min(A.length,20);i++){const c=xCols(A[i].map(String));if(c.from!=null&&(c.to!=null||c.nights!=null)){best={A,i,c,H:A[i].map(xN)};break}}if(best)break}
+  if(!best){pm('U tablici nisam pronašao stupce s datumom dolaska i odlaska (npr. „Check-in” i „Check-out” ili „Dolazak” i „Odlazak”).');xS.file=null;render();return}
+  const {A,i,c,H}=best,rows=A.slice(i+1).filter(r=>r.some(x=>String(x).trim()));
+  const sl=k=>c[k]==null?[]:rows.map(r=>String(r[c[k]]).trim()).filter(x=>/^\d{1,2}[/-]\d{1,2}[/-]/.test(x)).map(x=>x.split(/[/-]/).map(Number));
+  const ds=sl('from').concat(sl('to')),mdy=ds.some(([a,b])=>b>12)?true:ds.some(([a])=>a>12)?false:H.includes('confirmation code');
+  const fch=H.includes('confirmation code')||H.includes('listing')?'airbnb':H.includes('book number')||H.includes('unit type')?'booking':'';xS.ch=fch||'booking';
+  const g=(r,k)=>c[k]==null?'':r[c[k]];
+  xS.raw=rows.map(r=>{const from=xDate(g(r,'from'),mdy);let to=xDate(g(r,'to'),mdy);const nn=+xNum(g(r,'nights'))||0;if(from&&!to&&nn)to=addD(from,nn);
+   const adl0=+xNum(g(r,'adl'))||0,chd=(+xNum(g(r,'chd'))||0)+(+xNum(g(r,'inf'))||0),pax=+xNum(g(r,'pax'))||0,adl=adl0||(pax&&!chd?pax:Math.max(pax-chd,0));
+   let co=String(g(r,'country')).trim();if(/^[a-z]{2}$/i.test(co))co=co.toUpperCase();
+   return{from,to,room:String(g(r,'unit')).trim(),num:String(g(r,'num')).trim().replace(/\.0$/,''),st:String(g(r,'status')).trim(),chs:String(g(r,'ch')).trim(),
+    guest:String(g(r,'guest')).trim(),amount:Math.round(xNum(g(r,'amount'))*100)/100,prov:Math.round(xNum(g(r,'prov'))*100)/100,adl,chd,cage:String(g(r,'cage')).trim(),
+    country:co,phone:String(g(r,'phone')).trim(),email:String(g(r,'email')).trim(),note:String(g(r,'note')).trim(),city:String(g(r,'city')).trim()}});
+  xS.hasUnit=c.unit!=null;xS.hasCh=c.ch!=null;
+  xS.rooms=[...new Set(xS.raw.map(x=>x.room).filter(Boolean))];xS.map={};xS.rooms.forEach((n,k)=>{const m=matchUnit(n,'');xS.map[k]=m.length==1?m[0].id:''});
+  if(!xS.defU)xS.defU=(units[0]||{}).id||'';
+  pm('');xBuild()}catch(e){console.error(e);pm('Tablicu ne mogu pročitati: '+(e&&e.message||e)+'. Probajte je spremiti kao .xlsx ili .csv.');xS.file=null;render()}}
+function xBuild(){if(!xS.raw)return;const seen=new Set();
+ xS.items=xS.raw.map(r=>{const k=xS.rooms.indexOf(r.room),unit=r.room?(xS.map[k]||''):(xS.hasUnit?'':xS.defU);
+  const cs=nz(r.chs),ch=/booking/.test(cs)?'booking':/airbnb/.test(cs)?'airbnb':/direkt|direct|privat|vlastit/.test(cs)?'direct':xS.ch;
+  const canc=/cancel|otkaz|storn|no.?show/i.test(r.st),uidv=r.num?(ch=='booking'||ch=='airbnb'?ch:'xls')+'-'+r.num:'';
+  const o={unit,from:r.from,to:r.to,guest:r.guest,ch,amount:r.amount||0,prov:r.prov||0,adl:r.adl,chd:r.chd,pax:r.adl+r.chd,cage:r.cage,country:r.country,phone:r.phone,email:r.email,note:r.note,city:r.city,tin:'14:00',tout:'10:00',canc};if(uidv)o.uid=uidv;
+  let s='new';if(!r.from||!r.to||r.to<=r.from)s='bad';else if(canc&&!xS.inclC)s='canc';else if(!unit)s='nou';
+  else{const key=uidv||[unit,r.from,r.to].join('|');if(seen.has(key)||bk.some(x=>uidv&&x.uid==uidv||!x.canc&&!canc&&x.unit==unit&&x.from==r.from&&x.to==r.to))s='dup';seen.add(key)}
+  if(s=='new'&&!canc&&bk.some(x=>!x.canc&&x.unit==unit&&x.from<r.to&&r.from<x.to))s='ovl';
+  return{o,s,room:r.room}});render()}
+const XST={new:['nova','#15803d'],ovl:['preklapa se s postojećom, preskačem','#d97706'],dup:['već postoji','#64748b'],canc:['otkazana, preskačem','#64748b'],nou:['odaberite apartman','#b91c1c'],bad:['nema datuma','#b91c1c']};
+function xView(){const I=xS.items;if(!I)return '';const cnt=k=>I.filter(x=>x.s==k).length,nn=cnt('new'),uo=u=>units.map(x=>`<option value="${x.id}" ${x.id==u?'selected':''}>${esc(ufull(x))}</option>`).join('');
+ const rm=xS.rooms.length?'<p style="margin:10px 0 4px"><b>Koji je to apartman u aplikaciji?</b></p>'+xS.rooms.map((n,k)=>`<label>U tablici: „${esc(n)}”</label><select data-xr="${k}"><option value="">— ne uvozi —</option>${uo(xS.map[k])}</select>`).join(''):(xS.hasUnit?'':`<label>Apartman (tablica ga nema)</label><select id="xdu">${uo(xS.defU)}</select>`);
+ const chs=xS.hasCh?'':`<label>Kanal</label><select id="xch">${['booking','airbnb','direct'].map(c=>`<option value="${c}" ${c==xS.ch?'selected':''}>${CH[c][0]}</option>`).join('')}</select>`;
+ const tb=I.map(x=>`<tr style="${x.s=='new'?'':'opacity:.55'}"><td>${esc(x.o.guest||'(bez imena)')}<div class="mu">${esc(x.o.unit?uname(x.o.unit):x.room)}</div></td><td>${x.o.from?fmt(x.o.from):'?'} – ${x.o.to?fmt(x.o.to):'?'}</td><td>${x.o.amount?eur(x.o.amount):''}</td><td style="color:${XST[x.s][1]}">${XST[x.s][0]}</td></tr>`).join('');
+ return `<p class="mu" style="margin:8px 0">Datoteka: ${esc(xS.name)} · redaka: ${I.length} · novih: <b>${nn}</b>${cnt('dup')?' · već postoji: '+cnt('dup'):''}${cnt('canc')?' · otkazanih: '+cnt('canc'):''}${cnt('nou')?' · <b style="color:#b91c1c">bez apartmana: '+cnt('nou')+'</b>':''}${cnt('ovl')?' · <b style="color:#d97706">preklapa se (preskačem): '+cnt('ovl')+'</b>':''}</p>${rm}${chs}
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="xc" ${xS.inclC?'checked':''} style="width:auto;margin:0"> Uvezi i otkazane (bit će označene kao otkazane)</label>
+ <button class="btn" data-a="xsave" ${nn&&!xS.busy?'':'disabled'} style="width:100%;margin:8px 0">Spremi ${nn} rezervacija</button>
+ <div style="max-height:360px;overflow:auto"><table class="t"><tr><th>Gost</th><th>Datumi</th><th>Iznos</th><th></th></tr>${tb}</table></div>`}
+async function xSave(){if(xS.busy||!xS.items)return;const L=xS.items.filter(x=>x.s=='new');if(!L.length)return;xS.busy=true;
+ const pm=m=>{xS.msg=m;const p=$('#xr');if(p)p.textContent=m};let n=0,err='';
+ for(const x of L){const id=uid(),o=x.o;if(!o.uid)delete o.uid;
+  try{if(db)await db.doc('bookings/'+id).set(o);bk.push({...o,id});n++}catch(e){err=e.message||String(e);break}
+  if(n%5==0)pm('Spremam… '+n+' / '+L.length)}
+ if(!db)save();
+ for(const [k,u] of Object.entries(xS.map)){const n0=xS.rooms[k],un=units.find(x=>x.id==u);if(un&&n0&&nz(un.name)!=nz(n0)&&!(un.alias||'').split(',').map(nz).includes(nz(n0)))await put('units',un.id,{...un,alias:(un.alias?un.alias+', ':'')+n0})}
+ xS.busy=false;xS.items=null;xS.raw=null;xS.file=null;xS.msg=err?`Spremljeno ${n} od ${L.length}. Greška: ${err}. Pokušajte ponovno istu datoteku: već spremljene će se preskočiti.`:`Gotovo! Spremljeno ${n} rezervacija.`;render()}
 function openBook(id,u,d,pre){
  const o=bk.find(x=>x.id==id)||{unit:u||(units[0]||{}).id,from:d||'',to:d?addD(d,1):'',guest:'',ch:'direct',amount:'',country:'',phone:'',note:'',tin:'14:00',tout:'10:00',pax:'',city:'',email:'',prov:'',canc:false,...pre};const hint=o.hint;delete o.hint;
  if(!units.length){msg='Najprije dodajte apartman.';tab='units';render();return}
@@ -608,7 +691,7 @@ function openUnit(id){
 document.addEventListener('input',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s){if(s=='u')su=e.target.value;else if(s=='c')sc=e.target.value;else sy=e.target.value;render();return}const vv=e.target.dataset&&e.target.dataset.v;if(vv){sf[vv]=e.target.value;render();return}const cc=e.target.dataset&&e.target.dataset.c;if(cc){cmn=+e.target.value;render();return}const k=e.target.dataset&&e.target.dataset.f;if(!k)return;fl[k]=e.target.value;const r=$('#rl');if(r)r.innerHTML=resList()});
 document.addEventListener('change',async e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;const c=cfg(),v=e.target.type=='checkbox'?e.target.checked:e.target.value;cfo=true;if(g.includes('.')){const [a,k]=g.split('.');c[a][k]=+v||0}else c[g]=v;await putT('cfg',JSON.stringify(c))});
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;msg='';
- if(window.__D){if(a=='eb'||a=='cell'){const r=t.getBoundingClientRect(),id=a=='eb'?t.dataset.id:(e.clientX-r.left<r.width/2?t.dataset.l:t.dataset.r);if(id)showB(id);return}if(['nb','nu','eu','ne','ee','et','cl','pdf','imp','exp','msg','mcopy','delb','delu','dele','gdone','gdel','glink','wam','wsent','wun','wall','wlang','wcopy','wreset'].includes(a))return}
+ if(window.__D){if(a=='eb'||a=='cell'){const r=t.getBoundingClientRect(),id=a=='eb'?t.dataset.id:(e.clientX-r.left<r.width/2?t.dataset.l:t.dataset.r);if(id)showB(id);return}if(['nb','nu','eu','ne','ee','et','cl','pdf','xsave','imp','exp','msg','mcopy','delb','delu','dele','gdone','gdel','glink','wam','wsent','wun','wall','wlang','wcopy','wreset'].includes(a))return}
  if(a=='pvoff'){sessionStorage.removeItem('pv');location.reload();return}
  if(a=='pvon'){sessionStorage.setItem('pv',t.dataset.ow);location.reload();return}
  if(a=='logout'){await SB.auth.signOut();location.reload()}
@@ -628,7 +711,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  else if(a=='delb'||a=='delu'){const hasI=b=>b&&(b.inv||(b.invOld&&b.invOld.length));if(a=='delb'?hasI(bk.find(x=>x.id==t.dataset.id)):bk.some(x=>x.unit==t.dataset.id&&hasI(x))){const fe=$('#fe');if(fe)fe.textContent=a=='delb'?'Rezervacija ima izdani račun pa se ne može obrisati (račun mora ostati u knjizi prometa). Označite je kao otkazanu i stornirajte račun.':'Apartman ima izdane račune pa se ne može obrisati.';else msg='Ne može se obrisati: postoje izdani računi.';return}if(!t.dataset.s){t.dataset.s=1;t.textContent='Potvrdite brisanje';return}
   if(a=='delu')for(const b of bk.filter(x=>x.unit==t.dataset.id))await del('bookings',b.id);
   await del(a=='delb'?'bookings':'units',t.dataset.id);$('#dlg').close()}
- else if(a=='imp')doImport();else if(a=='pdf')doPdf();
+ else if(a=='xsave')xSave();else if(a=='imp')doImport();else if(a=='pdf')doPdf();
  else if(a=='wa'){if(isMob&&!waWeb)setTimeout(()=>{if(!document.hidden){waWeb=true;document.querySelectorAll('a[data-a=wa]').forEach(x=>{x.href=x.href.replace('whatsapp://send?phone=','https://wa.me/')})}},2000)}
  else if(a=='ne')openExp();else if(a=='ee')openExp(t.dataset.id);
  else if(a=='dele'){if(!t.dataset.s){t.dataset.s=1;t.textContent='Potvrdite brisanje';return}await delE(t.dataset.id);$('#dlg').close()}
