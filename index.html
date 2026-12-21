@@ -45,7 +45,7 @@ dialog::backdrop{background:#0008}
 .note{background:rgba(250,204,21,.2);border-radius:8px;padding:6px 8px;margin-top:6px;font-size:14px}
 .t.l td,.t.l th{text-align:left}.ok{color:#16a34a;font-size:13px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}.t td,.t th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:right}.t th:first-child,.t td:first-child{text-align:left}
-</style></head><body>
+.fx{position:relative;display:block}.fx input.fxt{padding-right:46px}.fx .fxh{position:absolute;left:8px;bottom:12px;width:1px;height:1px;padding:0;margin:0;border:0;opacity:0;pointer-events:none}.fxb{position:absolute;right:4px;top:4px;bottom:11px;width:40px;border:0;background:none;color:inherit;font-size:18px;padding:0;cursor:pointer}</style></head><body>
 <script src="config.js"></script><script src="supabase.js"></script><script src="drzave.js"></script>
 <nav id="nav"></nav><main id="app"></main><dialog id="dlg"></dialog>
 <script>/**
@@ -515,4 +515,28 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]')
  if(me.role=='admin'){PV=sessionStorage.getItem('pv')||'';if(PV){db.doc=()=>({async set(){},async delete(){}});myOwner=PV;startOwner()}else subscribeAll()}else{OM=true;myOwner=me.owner_name||'';startOwner()}
 })();
 render();
+</script><script>
+/* Datumi dd/mm/gggg i vrijeme 24 h, neovisno o jeziku preglednika. Pravo polje (date/time) ostaje skriveno i nosi vrijednost (gggg-mm-dd, hh:mm), pa ostatak koda radi kao prije. */
+(function(){
+ const p2=n=>String(n).padStart(2,'0'),VD=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ const dF=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[3]+'/'+m[2]+'/'+m[1]:''};
+ const dP=(t,fin)=>{const m=(fin?/^\s*(\d{1,2})[.\/\-\s]+(\d{1,2})[.\/\-\s]+(\d{4}|\d{2})\.?\s*$/:/^\s*(\d{1,2})[.\/\-\s]+(\d{1,2})[.\/\-\s]+(\d{4})\.?\s*$/).exec(t)||/^\s*(\d{2})(\d{2})(\d{4})\s*$/.exec(t);if(!m)return null;let d=+m[1],mo=+m[2],y=m[3].length==2?2000+ +m[3]:+m[3];const x=new Date(Date.UTC(y,mo-1,d));return x.getUTCFullYear()==y&&x.getUTCMonth()==mo-1&&x.getUTCDate()==d?y+'-'+p2(mo)+'-'+p2(d):null};
+ const tF=v=>(v||'').slice(0,5);
+ const tP=t=>{const m=/^\s*(\d{1,2})(?:\s*[:.h ]\s*(\d{2})|(\d{2}))?\s*$/.exec(t);if(!m)return null;const h=+m[1],mi=+(m[2]||m[3]||0);return h<24&&mi<60?p2(h)+':'+p2(mi):null};
+ function fire(el){el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+ function enh(el){el.dataset.fx=1;const isD=el.type=='date',F=isD?dF:tF,P=isD?dP:tP,bad=isD?'Upišite datum kao dd/mm/gggg':'Upišite vrijeme kao hh:mm (npr. 14:00)';
+  const w=document.createElement('span');w.className='fx';const t=document.createElement('input');t.type='text';t.className='fxt';t.inputMode='numeric';t.autocomplete='off';t.placeholder=isD?'dd/mm/gggg':'hh:mm';t.value=F(VD.get.call(el));
+  if(el.required){t.required=true;el.required=false}
+  const b=document.createElement('button');b.type='button';b.className='fxb';b.tabIndex=-1;b.textContent=isD?'📅':'🕑';b.setAttribute('aria-label',isD?'Kalendar':'Sat');
+  el.parentNode.insertBefore(w,el);w.append(t,el,b);el.classList.add('fxh');el.tabIndex=-1;el.setAttribute('aria-hidden','true');
+  Object.defineProperty(el,'value',{configurable:true,get(){return VD.get.call(this)},set(v){VD.set.call(this,v);if(document.activeElement!==t)t.value=F(VD.get.call(this))}});
+  const sync=fin=>{const v=t.value.trim(),iso=v?P(v,fin):'';t.setCustomValidity(iso===null?(fin?bad:''):'');if(iso!==null&&iso!==VD.get.call(el)){VD.set.call(el,iso);fire(el)}};
+  t.addEventListener('input',e=>{if(isD&&e.inputType&&e.inputType.startsWith('insert')&&/^[\d\/]*$/.test(t.value)&&![...t.value].some((c,i)=>c=='/'&&i!=2&&i!=5)){const d=t.value.replace(/\D/g,'').slice(0,8);t.value=d.slice(0,2)+(d.length>2?'/'+d.slice(2,4):'')+(d.length>4?'/'+d.slice(4):'')}sync()});
+  t.addEventListener('blur',()=>{sync(1);const v=VD.get.call(el);if(v&&P(t.value,1)!==null)t.value=F(v)});
+  el.addEventListener('input',()=>{if(document.activeElement!==t){t.value=F(VD.get.call(el));t.setCustomValidity('')}});
+  el.addEventListener('change',()=>{if(document.activeElement!==t){t.value=F(VD.get.call(el));t.setCustomValidity('')}});
+  b.addEventListener('click',()=>{try{el.showPicker()}catch(e){t.focus()}})}
+ const run=()=>document.querySelectorAll('input[type=date]:not([data-fx]),input[type=time]:not([data-fx])').forEach(enh);
+ new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true});run();
+})();
 </script></body></html>
