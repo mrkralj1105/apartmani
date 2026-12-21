@@ -3,27 +3,50 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f4f6f8;--cd:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dfe3e8;--ac:#2563eb;--er:#dc2626}
-@media (prefers-color-scheme:dark){:root{--bg:#121417;--cd:#1c2025;--tx:#eceff3;--mu:#9aa4b2;--bd:#2d333b;--ac:#6ea0ff;--er:#ff6b6b}}
+:root{--bg:#f3f5f9;--cd:#fff;--tx:#111827;--mu:#6b7280;--bd:#e5e7eb;--ac:#0e7490;--lk:#0e7490;--ac2:#1e3a8a;--er:#dc2626;--sh:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--cd:#161b22;--tx:#e6edf3;--mu:#8b949e;--bd:#30363d;--ac:#0891b2;--lk:#67e8f9;--ac2:#60a5fa;--er:#ff6b6b;--sh:none}}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{padding:14px;max-width:640px;margin:auto}
-.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-h1{font-size:22px;margin:6px 0 2px}h2{font-size:18px;margin:2px 0 10px}h3{font-size:16px;margin:0 0 8px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{padding:0 0 30px;max-width:640px;margin:auto}
+.wrap{padding:0 14px}
+.hero{background:linear-gradient(135deg,#0f2a5c 0%,#0e7490 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 54px;border-radius:0 0 26px 26px}
+.hero .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-top:18px}
+.hero h1{font-size:30px;line-height:1.15;margin:4px 0 4px;font-weight:800}
+.hero .o{opacity:.85;font-size:15px}
+.lang{display:flex;gap:6px;justify-content:flex-end}.lang button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);border-radius:999px;padding:4px 11px;font-weight:600;color:#fff;font-size:13px}.lang button.on{background:#fff;color:#0f2a5c;border-color:#fff}
+.lang.p button{border-color:var(--bd);background:var(--cd);color:var(--mu)}.lang.p button.on{background:var(--ac);color:#fff}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-38px 0 12px}
+.tile{background:var(--cd);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);border:1px solid var(--bd);text-decoration:none;color:inherit;display:block;text-align:left;font:inherit;width:100%}
+.tile .l{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}.tile .v{font-weight:700;font-size:17px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.reg{text-align:center;border:2px solid var(--ac)}
+h2{font-size:18px;margin:2px 0 10px}h3{font-size:16px;margin:0 0 8px}
 .mu{color:var(--mu);font-size:14px}.er{color:var(--er)}
 button,input,select,textarea{font:inherit;color:inherit}
-.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:600;width:100%}
-.btn.g{background:none;color:var(--ac);border:1px solid var(--bd)}
+.btn{display:block;background:var(--ac);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:700;width:100%;text-align:center;text-decoration:none}
+.btn.big{font-size:19px;padding:17px}
+.btn.g{background:none;color:var(--lk);border:1px solid var(--bd)}
+.btn.wa{background:#16a34a;margin-bottom:12px}
 input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin:3px 0 10px}
 label{font-size:14px;color:var(--mu)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lang{display:flex;gap:6px;justify-content:flex-end}.lang button{border:1px solid var(--bd);background:var(--cd);border-radius:8px;padding:5px 10px;font-weight:600;color:var(--mu)}.lang button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-dl{margin:0}dt{font-size:13px;color:var(--mu);margin-top:10px}dt:first-child{margin-top:0}dd{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+details.sec{background:var(--cd);border:1px solid var(--bd);border-radius:16px;margin-bottom:10px;box-shadow:var(--sh);overflow:hidden}
+details.sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;font-weight:700;font-size:17px}
+details.sec summary::-webkit-details-marker{display:none}
+.ic{width:38px;height:38px;border-radius:12px;background:rgba(14,116,144,.12);display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.chev{margin-left:auto;transition:transform .2s;color:var(--mu);font-weight:400}details[open] .chev{transform:rotate(90deg)}
+.sb{padding:0 16px 16px}.sb p{margin:0 0 8px}.sb h4{margin:14px 0 4px;font-size:15px}.sb h4:first-child{margin-top:0}
+.sb ul{margin:0 0 8px;padding-left:20px}.sb li{margin:3px 0}
+.lk{display:inline-block;margin:2px 0 8px;padding:7px 12px;border-radius:999px;background:rgba(14,116,144,.1);color:var(--lk);font-weight:600;text-decoration:none;font-size:14px}
+.big2{font-size:26px;font-weight:800;color:var(--lk)}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.kv:last-of-type{border:0}.kv b{font-size:18px;word-break:break-all}
 .must{background:#fef3c7;color:#78350f;border-radius:12px;padding:12px;margin-bottom:12px}
 .ok{background:#dcfce7;color:#14532d;border-radius:12px;padding:14px}
 .gst{border-top:2px solid var(--bd);padding-top:12px;margin-top:6px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tx)}.chk input{width:auto;margin:3px 0 0}
-a{color:var(--ac)}
+a{color:var(--lk)}
+.sb .btn{margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9}
 </style></head><body><main id="app"><p class="mu">…</p></main>
 <script src="config.js"></script><script src="supabase.js"></script><script src="drzave.js"></script>
 <script>
@@ -44,6 +67,43 @@ de:{hi:'Willkommen in',info:'Informationen zur Wohnung',addr:'Adresse',map:'In G
  reg:'Gästeanmeldung',stay:'Ihr Aufenthalt',arr:'Anreisedatum',dep:'Abreisedatum',atime:'Voraussichtliche Ankunftszeit',email:'E-Mail',tel:'Telefon (mit Ländervorwahl)',guest:'Gast',fn:'Vorname',ln:'Nachname',sex:'Geschlecht',m:'Männlich',f:'Weiblich',dob:'Geburtsdatum',cit:'Staatsangehörigkeit',cob:'Geburtsland',pob:'Geburtsort',cor:'Wohnsitzland',por:'Wohnort',adr:'Adresse (optional)',dt:'Dokumentart',pass:'Reisepass',idc:'Personalausweis',oth:'Sonstiges',dn:'Dokumentnummer',add:'+ Weiteren Gast hinzufügen',rm:'Diesen Gast entfernen',choose:'— auswählen —',
  evb:'Gästeanmeldung (eVisitor)',evn:'Nach kroatischem Gesetz ist die Anmeldung für alle Gäste, die in der Wohnung übernachten, einschließlich Kinder, verpflichtend. Bitte erledigen Sie sie vor oder bei der Ankunft.',gdpr:'Ich bin einverstanden, dass diese Daten nur für die gesetzliche Anmeldung bei den kroatischen Behörden (eVisitor) verwendet und danach gelöscht werden.',send:'Anmeldung senden',sending:'Wird gesendet…',
  done:'Vielen Dank! Ihre Anmeldung ist eingegangen. Wir melden Sie im eVisitor an. Schönen Aufenthalt!',again:'Weitere Anmeldung senden',bad:'Dieser Link ist ungültig. Bitte kontaktieren Sie Ihren Gastgeber.',err:'Senden fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.',fill:'Bitte alle Pflichtfelder ausfüllen.',dates:'Die Abreise muss nach der Anreise liegen.'}};
+const T2={
+en:{sWelcome:'Welcome',sCheckin:'Check-in',sGetting:'Getting here',sParking:'Parking',sWifi:'Wi-Fi',sKnow:'Things to know',sRules:'House rules',sTodo:'Things to do',sBeach:'Beaches',sNums:'Important numbers',sCheckout:'Check-out',sContact:'Contact & review',wa:'Message us on WhatsApp',dir:'Directions',copy:'Copy',copied:'Password copied',net:'Network',pw:'Password',review:'Leave us a review',web:'Website',regGo:'Fill in the registration form',tapCopy:'tap to copy password'},
+hr:{sWelcome:'Dobro došli',sCheckin:'Dolazak',sGetting:'Kako doći',sParking:'Parking',sWifi:'Wi-Fi',sKnow:'Dobro je znati',sRules:'Kućni red',sTodo:'Što raditi',sBeach:'Plaže',sNums:'Važni brojevi',sCheckout:'Odlazak',sContact:'Kontakt i recenzija',wa:'Pišite nam na WhatsApp',dir:'Upute',copy:'Kopiraj',copied:'Lozinka kopirana',net:'Mreža',pw:'Lozinka',review:'Ostavite nam recenziju',web:'Web stranica',regGo:'Ispunite obrazac za prijavu',tapCopy:'dodirnite za kopiranje lozinke'},
+de:{sWelcome:'Willkommen',sCheckin:'Check-in',sGetting:'Anreise',sParking:'Parken',sWifi:'WLAN',sKnow:'Gut zu wissen',sRules:'Hausordnung',sTodo:'Unternehmungen',sBeach:'Strände',sNums:'Wichtige Nummern',sCheckout:'Check-out',sContact:'Kontakt & Bewertung',wa:'Schreiben Sie uns auf WhatsApp',dir:'Route',copy:'Kopieren',copied:'Passwort kopiert',net:'Netzwerk',pw:'Passwort',review:'Bewertung abgeben',web:'Webseite',regGo:'Anmeldeformular ausfüllen',tapCopy:'tippen, um Passwort zu kopieren'}};
+Object.keys(T2).forEach(l=>Object.assign(T[l],T2[l]));
+const LNK=/^(.+?)\s*\|\s*((?:https?:\/\/|tel:|mailto:)\S+)$/i;
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])(\+\d[\d \-]{6,}\d)/g,(m,a,n)=>`${a}<a href="tel:${n.replace(/[^\d+]/g,'')}">${n}</a>`);
+const lnk=(s,li)=>{const m=s.match(LNK);return m?`<a ${li?'':'class="lk" '}href="${esc(m[2])}" target="_blank" rel="noopener">${esc(m[1])}${li?'':' ›'}</a>`:inl(s)};
+function rt(s){if(!s)return '';const out=[];let ul=null;const cl=()=>{if(ul){out.push('<ul>'+ul.join('')+'</ul>');ul=null}};
+ String(s).replace(/\r/g,'').split('\n').forEach(line=>{const l=line.trim();if(!l)return cl();
+  if(/^[-•*]\s+/.test(l)){(ul=ul||[]).push('<li>'+lnk(l.replace(/^[-•*]\s+/,''),1)+'</li>');return}
+  cl();if(l.startsWith('## '))out.push('<h4>'+inl(l.slice(3))+'</h4>');else if(LNK.test(l))out.push('<div>'+lnk(l)+'</div>');else out.push('<p>'+inl(l)+'</p>')});
+ cl();return out.join('')}
+const href=u=>/^https?:\/\//i.test(u)?u:'https://'+String(u).replace(/^\/+/,'');
+const telA=p=>`<a href="tel:${esc(String(p).replace(/[^+\d]/g,''))}">${esc(p)}</a>`;
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+async function cp(v){try{await navigator.clipboard.writeText(v)}catch(x){const i=document.createElement('textarea');i.value=v;document.body.appendChild(i);i.select();try{document.execCommand('copy')}catch(y){}i.remove()}toast(t('copied'))}
+function book(g){
+ const mapU=g.map?href(g.map):g.addr?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g.addr):'';
+ const waN=String(g.wa||'').replace(/[^\d]/g,'');
+ const S=[];const sec=(ic,k,body)=>{if(body)S.push([ic,k,body])};
+ sec('👋','sWelcome',rt(g.hero));
+ sec('🔑','sCheckin',(g.cin?`<div class="big2">${t('from')} ${esc(g.cin)}</div>`:'')+rt(g.entry));
+ sec('🧭','sGetting',(g.addr?`<p><b>${esc(g.addr)}</b></p>`:'')+(mapU?`<div><a class="lk" href="${esc(mapU)}" target="_blank" rel="noopener">📍 ${t('map')} ›</a></div>`:'')+rt(g.arrive));
+ sec('🚗','sParking',rt(g.park));
+ sec('📶','sWifi',(g.wifi?`<div class="kv"><span class="mu">${t('net')}</span><b>${esc(g.wifi)}</b></div>`:'')+(g.wpass?`<div class="kv"><span class="mu">${t('pw')}</span><b>${esc(g.wpass)}</b></div><button class="btn g" data-cp="${esc(g.wpass)}" style="margin-top:8px">${t('copy')} ${t('pw').toLowerCase()}</button>`:''));
+ sec('💡','sKnow',rt(g.know));
+ sec('📋','sRules',rt(g.rules));
+ sec('☀️','sTodo',rt(g.todo));
+ sec('🏖️','sBeach',rt(g.beach));
+ sec('☎️','sNums',rt(g.nums));
+ sec('🧳','sCheckout',(g.cout?`<div class="big2">${t('until')} ${esc(g.cout)}</div>`:'')+rt(g.outinfo));
+ sec('💬','sContact',(waN?`<a class="btn wa" href="https://wa.me/${waN}" target="_blank" rel="noopener">${t('wa')}</a>`:'')+(g.phone?`<div class="kv"><span class="mu">${t('phone')}</span>${telA(g.phone)}</div>`:'')+(g.email?`<div class="kv"><span class="mu">${t('email')}</span><a href="mailto:${esc(g.email)}">${esc(g.email)}</a></div>`:'')+(g.web?`<div class="kv"><span class="mu">${t('web')}</span><a href="${esc(href(g.web))}" target="_blank" rel="noopener">${esc(g.web.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a></div>`:'')+(g.insta?`<div class="kv"><span class="mu">Instagram</span><a href="https://instagram.com/${esc(g.insta.replace(/^@/,''))}" target="_blank" rel="noopener">@${esc(g.insta.replace(/^@/,''))}</a></div>`:'')+(g.review?`<a class="btn" href="${esc(href(g.review))}" target="_blank" rel="noopener" style="margin-top:12px">⭐ ${t('review')}</a>`:'')+rt(g.more));
+ if(!S.length&&U.info)sec('ℹ️','info',rt(U.info));
+ const tiles=[g.cin&&`<button class="tile" data-go="sCheckin"><div class="l">${t('cin')}</div><div class="v">${esc(g.cin)}</div></button>`,g.cout&&`<button class="tile" data-go="sCheckout"><div class="l">${t('cout')}</div><div class="v">${esc(g.cout)}</div></button>`,g.wifi&&`<button class="tile" ${g.wpass?`data-cp="${esc(g.wpass)}"`:''}><div class="l">${t('sWifi')}</div><div class="v">${esc(g.wifi)}</div>${g.wpass?`<div class="mu" style="font-size:12px">${t('tapCopy')}</div>`:''}</button>`,mapU&&`<a class="tile" href="${esc(mapU)}" target="_blank" rel="noopener"><div class="l">📍 ${t('dir')}</div><div class="v">${esc((g.addr||'Google Maps').split(',')[0])}</div></a>`].filter(Boolean);
+ return {tiles:tiles.length?`<div class="tiles">${tiles.join('')}</div>`:'<div style="height:14px"></div>',wa:waN?`<a class="btn wa" href="https://wa.me/${waN}" target="_blank" rel="noopener">💬 ${t('wa')}</a>`:'',secs:S.map((s,i)=>`<details class="sec" id="${s[1]}"${i==0?' open':''}><summary><span class="ic">${s[0]}</span>${t(s[1])}<span class="chev">›</span></summary><div class="sb">${s[2]}</div></details>`).join('')}}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cp]');if(c){cp(c.dataset.cp);return}const g=e.target.closest('[data-go]');if(g){const d=document.getElementById(g.dataset.go);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}});
 const P=new URLSearchParams(location.search),KEY=P.get('k')||'';
 let L=P.get('l')||((navigator.language||'en').slice(0,2)),U=null,SB=null,G=[{}],S={},sent=false,err='';
 if(!T[L])L='en';const t=k=>T[L][k];
@@ -61,26 +121,23 @@ function gForm(g,i){return `<div class="gst"><h3>${t('guest')} ${i+1}</h3><div c
 <div class="g2"><div><label>${t('dt')}</label><select data-k="dt" required><option value="">${t('choose')}</option>${['pass','idc','oth'].map(x=>`<option value="${x}" ${g.dt==x?'selected':''}>${t(x)}</option>`).join('')}</select></div><div><label>${t('dn')}</label>${inp('dn',g.dn)}</div></div>
 ${i?`<button type="button" class="btn g" data-rm="${i}">${t('rm')}</button>`:''}</div>`}
 function render(){
- const lang=`<div class="lang">${['en','hr','de'].map(l=>`<button data-l="${l}" class="${l==L?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
- if(!U){$('#app').innerHTML=lang+`<div class="card">${err?`<p class="er">${esc(err)}</p>`:'<p class="mu">…</p>'}</div>`;return}
- const g=U.g||{},row=(k,v)=>v?`<dt>${t(k)}</dt><dd>${esc(v)}</dd>`:'';
- let info=(g.addr?`<dt>${t('addr')}</dt><dd>${esc(g.addr)}${g.map?`<br><a href="${esc(/^https?:\/\//.test(g.map)?g.map:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g.addr))}" target="_blank" rel="noopener">${t('map')}</a>`:''}</dd>`:'')
-  +(g.cin?`<dt>${t('cin')}</dt><dd>${t('from')} ${esc(g.cin)}</dd>`:'')+(g.cout?`<dt>${t('cout')}</dt><dd>${t('until')} ${esc(g.cout)}</dd>`:'')
-  +row('wifi',g.wifi)+row('wpass',g.wpass)+row('entry',g.entry)+row('park',g.park)+row('rules',g.rules)
-  +(g.phone?`<dt>${t('phone')}</dt><dd><a href="tel:${esc(g.phone.replace(/[^+\d]/g,''))}">${esc(g.phone)}</a></dd>`:'')+row('more',g.more||(!Object.keys(g).some(k=>k!='ev'&&g[k])?U.info:''));
- let h=lang+`<h1>${t('hi')} ${esc(U.name)}</h1>${U.obj?`<p class="mu" style="margin:0 0 12px">${esc(U.obj)}</p>`:'<div style="height:10px"></div>'}`
-  +(info?`<div class="card"><h2>${t('info')}</h2><dl>${info}</dl></div>`:'');
+ const lang=(p)=>`<div class="lang${p?' p':''}">${['en','hr','de'].map(l=>`<button data-l="${l}" class="${l==L?'on':''}">${l.toUpperCase()}</button>`).join('')}</div>`;
+ if(!U){$('#app').innerHTML='<div class="wrap" style="padding-top:14px">'+lang(1)+`<div class="card" style="margin-top:12px">${err?`<p class="er">${esc(err)}</p>`:'<p class="mu">…</p>'}</div></div>`;return}
+ const g=U.g||{};
  let ev=String(g.ev||'').trim();if(ev&&!/^https?:\/\//i.test(ev))ev='https://'+ev.replace(/^\/+/,'');g.ev=/^https?:\/\/[^\s]+\.[^\s]+/i.test(ev)?ev:'';
- if(g.ev)return $('#app').innerHTML=lang+`<h1>${t('hi')} ${esc(U.name)}</h1>${U.obj?`<p class="mu" style="margin:0 0 12px">${esc(U.obj)}</p>`:'<div style="height:10px"></div>'}<div class="card" style="text-align:center"><a class="btn" href="${esc(g.ev)}" target="_blank" rel="noopener" style="display:block;font-size:19px;padding:18px;text-decoration:none">📝 ${t('evb')}</a><p class="mu" style="margin:10px 0 0">${t('evn')}</p></div>`+(info?`<div class="card"><h2>${t('info')}</h2><dl>${info}</dl></div>`:''),undefined;
- if(sent)return $('#app').innerHTML=h+`<div class="ok">✓ ${t('done')}</div><p><button class="btn g" id="again">${t('again')}</button></p>`,$('#again').onclick=()=>{sent=false;G=[{}];render()};
- h+=`<div class="must">⚠ ${t('must')}</div><form id="f" class="card" novalidate><h2>${t('reg')}</h2>
+ const B=book(g),hero=`<div class="hero">${lang()}<div class="k">${t('hi')}</div><h1>${esc(U.name)}</h1>${U.obj&&U.obj!=U.name?`<div class="o">${esc(U.obj)}</div>`:''}</div>`;
+ const regCard=`<div class="card reg"><a class="btn big" href="${g.ev?esc(g.ev):'#f'}" ${g.ev?'target="_blank" rel="noopener"':''}>📝 ${g.ev?t('evb'):t('regGo')}</a><p class="mu" style="margin:10px 0 0">${t('evn')}</p></div>`;
+ if(g.ev){$('#app').innerHTML=hero+'<div class="wrap">'+B.tiles+regCard+B.wa+B.secs+'</div>';return}
+ let h=hero+'<div class="wrap">'+B.tiles+(sent?'':regCard)+B.wa+B.secs;
+ if(sent)return $('#app').innerHTML=h+`<div class="ok">✓ ${t('done')}</div><p><button class="btn g" id="again">${t('again')}</button></p></div>`,$('#again').onclick=()=>{sent=false;G=[{}];render()};
+ h+=`<form id="f" class="card" novalidate><h2>${t('reg')}</h2>
 <div class="g2"><div><label>${t('arr')}</label><input name="from" type="date" required value="${esc(S.from||'')}"></div><div><label>${t('dep')}</label><input name="to" type="date" required value="${esc(S.to||'')}"></div></div>
 <div class="g2"><div><label>${t('atime')}</label><input name="tin" type="time" value="${esc(S.tin||'')}"></div><div><label>${t('tel')}</label><input name="tel" type="tel" value="${esc(S.tel||'')}"></div></div>
 <label>${t('email')}</label><input name="email" type="email" value="${esc(S.email||'')}">
 ${G.map(gForm).join('')}
 <button type="button" class="btn g" id="add" style="margin:4px 0 14px">${t('add')}</button>
 <label class="chk"><input type="checkbox" name="ok" required ${S.ok?'checked':''}><span>${t('gdpr')}</span></label>
-<p id="msg" class="er">${esc(err)}</p><button class="btn" id="go">${t('send')}</button></form>`;
+<p id="msg" class="er">${esc(err)}</p><button class="btn" id="go">${t('send')}</button></form></div>`;
  $('#app').innerHTML=h;
  $('#add').onclick=()=>{grab();G.push({cor:G[0].cor,cit:G[0].cit,cob:'',por:G[0].por,adr:G[0].adr});render()};
  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{grab();G.splice(+b.dataset.rm,1);render()});
