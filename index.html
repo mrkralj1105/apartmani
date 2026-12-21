@@ -642,19 +642,19 @@ function xBuild(){if(!xS.raw)return;const seen=new Set();
   const canc=/cancel|otkaz|storn|no.?show/i.test(r.st),uidv=r.num?(ch=='booking'||ch=='airbnb'?ch:'xls')+'-'+r.num:'';
   const o={unit,from:r.from,to:r.to,guest:r.guest,ch,amount:r.amount||0,prov:r.prov||0,adl:r.adl,chd:r.chd,pax:r.adl+r.chd,cage:r.cage,country:r.country,phone:r.phone,email:r.email,note:r.note,city:r.city,tin:'14:00',tout:'10:00',canc};if(uidv)o.uid=uidv;
   let s='new';if(!r.from||!r.to||r.to<=r.from)s='bad';else if(canc&&!xS.inclC)s='canc';else if(!unit)s='nou';
-  else{const key=uidv||[unit,r.from,r.to,nz(r.guest)].join('|');if(seen.has(key)||bk.some(x=>uidv?x.uid==uidv:(x.unit==unit&&x.from==r.from&&x.to==r.to&&nz(x.guest)==nz(r.guest))))s='dup';seen.add(key)}
+  else{const key=uidv||[unit,r.from,r.to].join('|');if(seen.has(key)||bk.some(x=>uidv&&x.uid==uidv||!x.canc&&!canc&&x.unit==unit&&x.from==r.from&&x.to==r.to))s='dup';seen.add(key)}
   if(s=='new'&&!canc&&bk.some(x=>!x.canc&&x.unit==unit&&x.from<r.to&&r.from<x.to))s='ovl';
   return{o,s,room:r.room}});render()}
-const XST={new:['nova','#15803d'],ovl:['nova, preklapa se','#d97706'],dup:['već postoji','#64748b'],canc:['otkazana, preskačem','#64748b'],nou:['odaberite apartman','#b91c1c'],bad:['nema datuma','#b91c1c']};
-function xView(){const I=xS.items;if(!I)return '';const cnt=k=>I.filter(x=>x.s==k).length,nn=cnt('new')+cnt('ovl'),uo=u=>units.map(x=>`<option value="${x.id}" ${x.id==u?'selected':''}>${esc(ufull(x))}</option>`).join('');
+const XST={new:['nova','#15803d'],ovl:['preklapa se s postojećom, preskačem','#d97706'],dup:['već postoji','#64748b'],canc:['otkazana, preskačem','#64748b'],nou:['odaberite apartman','#b91c1c'],bad:['nema datuma','#b91c1c']};
+function xView(){const I=xS.items;if(!I)return '';const cnt=k=>I.filter(x=>x.s==k).length,nn=cnt('new'),uo=u=>units.map(x=>`<option value="${x.id}" ${x.id==u?'selected':''}>${esc(ufull(x))}</option>`).join('');
  const rm=xS.rooms.length?'<p style="margin:10px 0 4px"><b>Koji je to apartman u aplikaciji?</b></p>'+xS.rooms.map((n,k)=>`<label>U tablici: „${esc(n)}”</label><select data-xr="${k}"><option value="">— ne uvozi —</option>${uo(xS.map[k])}</select>`).join(''):(xS.hasUnit?'':`<label>Apartman (tablica ga nema)</label><select id="xdu">${uo(xS.defU)}</select>`);
  const chs=xS.hasCh?'':`<label>Kanal</label><select id="xch">${['booking','airbnb','direct'].map(c=>`<option value="${c}" ${c==xS.ch?'selected':''}>${CH[c][0]}</option>`).join('')}</select>`;
- const tb=I.map(x=>`<tr style="${x.s=='new'||x.s=='ovl'?'':'opacity:.55'}"><td>${esc(x.o.guest||'(bez imena)')}<div class="mu">${esc(x.o.unit?uname(x.o.unit):x.room)}</div></td><td>${x.o.from?fmt(x.o.from):'?'} – ${x.o.to?fmt(x.o.to):'?'}</td><td>${x.o.amount?eur(x.o.amount):''}</td><td style="color:${XST[x.s][1]}">${XST[x.s][0]}</td></tr>`).join('');
- return `<p class="mu" style="margin:8px 0">Datoteka: ${esc(xS.name)} · redaka: ${I.length} · novih: <b>${nn}</b>${cnt('dup')?' · već postoji: '+cnt('dup'):''}${cnt('canc')?' · otkazanih: '+cnt('canc'):''}${cnt('nou')?' · <b style="color:#b91c1c">bez apartmana: '+cnt('nou')+'</b>':''}${cnt('ovl')?' · <b style="color:#d97706">preklapanja: '+cnt('ovl')+'</b>':''}</p>${rm}${chs}
+ const tb=I.map(x=>`<tr style="${x.s=='new'?'':'opacity:.55'}"><td>${esc(x.o.guest||'(bez imena)')}<div class="mu">${esc(x.o.unit?uname(x.o.unit):x.room)}</div></td><td>${x.o.from?fmt(x.o.from):'?'} – ${x.o.to?fmt(x.o.to):'?'}</td><td>${x.o.amount?eur(x.o.amount):''}</td><td style="color:${XST[x.s][1]}">${XST[x.s][0]}</td></tr>`).join('');
+ return `<p class="mu" style="margin:8px 0">Datoteka: ${esc(xS.name)} · redaka: ${I.length} · novih: <b>${nn}</b>${cnt('dup')?' · već postoji: '+cnt('dup'):''}${cnt('canc')?' · otkazanih: '+cnt('canc'):''}${cnt('nou')?' · <b style="color:#b91c1c">bez apartmana: '+cnt('nou')+'</b>':''}${cnt('ovl')?' · <b style="color:#d97706">preklapa se (preskačem): '+cnt('ovl')+'</b>':''}</p>${rm}${chs}
  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="xc" ${xS.inclC?'checked':''} style="width:auto;margin:0"> Uvezi i otkazane (bit će označene kao otkazane)</label>
  <button class="btn" data-a="xsave" ${nn&&!xS.busy?'':'disabled'} style="width:100%;margin:8px 0">Spremi ${nn} rezervacija</button>
  <div style="max-height:360px;overflow:auto"><table class="t"><tr><th>Gost</th><th>Datumi</th><th>Iznos</th><th></th></tr>${tb}</table></div>`}
-async function xSave(){if(xS.busy||!xS.items)return;const L=xS.items.filter(x=>x.s=='new'||x.s=='ovl');if(!L.length)return;xS.busy=true;
+async function xSave(){if(xS.busy||!xS.items)return;const L=xS.items.filter(x=>x.s=='new');if(!L.length)return;xS.busy=true;
  const pm=m=>{xS.msg=m;const p=$('#xr');if(p)p.textContent=m};let n=0,err='';
  for(const x of L){const id=uid(),o=x.o;if(!o.uid)delete o.uid;
   try{if(db)await db.doc('bookings/'+id).set(o);bk.push({...o,id});n++}catch(e){err=e.message||String(e);break}
