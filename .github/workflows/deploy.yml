@@ -22,5 +22,6 @@ jobs:
             schema.sql
             gosti.sql
             vlasnik-poruke.sql
+            vlasnik-vise.sql
             import-data.sql
             README.md
