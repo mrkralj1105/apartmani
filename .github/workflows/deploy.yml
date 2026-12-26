@@ -23,5 +23,6 @@ jobs:
             gosti.sql
             vlasnik-poruke.sql
             vlasnik-vise.sql
+            vlasnik-blokade.sql
             import-data.sql
             README.md
